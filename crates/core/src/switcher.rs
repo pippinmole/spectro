@@ -25,9 +25,16 @@ pub enum Choice {
     Preset(String),
 }
 
+/// Where a manual choice was made.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Origin {
+    Tray,
+    Window,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Reason {
-    Manual,
+    Manual(Origin),
     /// The named game got focus.
     Game(String),
     /// The named game lost focus.
@@ -65,7 +72,7 @@ pub struct Switcher {
     /// The game that last got focus and has not lost it. Frozen while paused.
     game: Option<String>,
     preview: Option<Preview>,
-    manual: Option<Choice>,
+    manual: Option<(Choice, Origin)>,
     automatic: Option<(Choice, Reason)>,
     /// Why Default is on when nothing else is. `None` until something has been
     /// turned on, because the app changes nothing before then.
@@ -112,7 +119,12 @@ impl Switcher {
     }
 
     /// Turns a preset on by hand. Picking `Default` is "off".
-    pub fn pick(&mut self, choice: Choice, now: Instant) -> Result<(), UnknownPreset> {
+    pub fn pick(
+        &mut self,
+        choice: Choice,
+        origin: Origin,
+        now: Instant,
+    ) -> Result<(), UnknownPreset> {
         if let Choice::Preset(id) = &choice
             && self.config.preset(id).is_none()
         {
@@ -123,9 +135,9 @@ impl Switcher {
             // Off, with no game to override: leave nothing in the way of the next one.
             self.manual = None;
             self.automatic = None;
-            self.fallback = Some(Reason::Manual);
+            self.fallback = Some(Reason::Manual(origin));
         } else {
-            self.manual = Some(choice);
+            self.manual = Some((choice, origin));
         }
         self.reapply = Some(now);
         Ok(())
@@ -175,18 +187,18 @@ impl Switcher {
             Choice::Preset(id) => self.config.preset(id).is_some(),
         };
         let was_on = self.manual.is_some() || self.automatic.is_some();
-        self.manual.take_if(|choice| !exists(choice));
+        self.manual.take_if(|(choice, _)| !exists(choice));
         self.automatic.take_if(|(choice, _)| !exists(choice));
         self.last_used.retain(|_, choice| exists(choice));
         if was_on {
-            self.fallback.get_or_insert(Reason::Manual);
+            self.fallback.get_or_insert(Reason::Manual(Origin::Window));
         }
         self.follow_focus(now);
     }
 
     /// The preset that is on, ignoring any preview, and why.
     pub fn active(&self) -> Option<(Choice, Reason)> {
-        let manual = self.manual.clone().map(|choice| (choice, Reason::Manual));
+        let manual = self.manual.clone().map(|(choice, origin)| (choice, Reason::Manual(origin)));
         let fallback = || self.fallback.clone().map(|reason| (Choice::Default, reason));
         manual.or_else(|| self.automatic.clone()).or_else(fallback)
     }
@@ -260,10 +272,12 @@ impl Switcher {
 
     fn leave(&mut self, name: String) {
         let manual = self.manual.take();
-        if let Some(choice) = &manual {
+        if let Some((choice, _)) = &manual {
             self.last_used.insert(name.clone(), choice.clone());
         }
-        let on = manual.map(|choice| (choice, Reason::Manual)).or(self.automatic.take());
+        let on = manual
+            .map(|(choice, origin)| (choice, Reason::Manual(origin)))
+            .or(self.automatic.take());
         if on.is_some() && self.config.settings.restore_on_focus_loss {
             self.fallback = Some(Reason::AfterGame(name));
         } else {
@@ -332,7 +346,7 @@ mod tests {
         }
 
         fn pick(&mut self, choice: Choice) -> Option<Target> {
-            self.switcher.pick(choice, self.now).unwrap();
+            self.switcher.pick(choice, Origin::Tray, self.now).unwrap();
             self.after(0)
         }
 
@@ -424,7 +438,7 @@ mod tests {
         assert_eq!(bench.pick(preset("hunt")), set(HUNTING));
         assert_eq!(bench.focus(DESKTOP), None);
         bench.focus(TARKOV);
-        assert_eq!(bench.switcher.active(), Some((preset("hunt"), Reason::Manual)));
+        assert_eq!(bench.switcher.active(), Some((preset("hunt"), Reason::Manual(Origin::Tray))));
         assert_eq!(bench.focus(DESKTOP), Some(Target::Default));
     }
 
@@ -444,7 +458,7 @@ mod tests {
         let mut bench = Bench::new();
         bench.focus(TARKOV);
         assert_eq!(bench.pick(Choice::Default), Some(Target::Default));
-        assert_eq!(bench.switcher.active(), Some((Choice::Default, Reason::Manual)));
+        assert_eq!(bench.switcher.active(), Some((Choice::Default, Reason::Manual(Origin::Tray))));
         bench.focus(DESKTOP);
         bench.focus(TARKOV);
         assert_eq!(bench.switcher.active().unwrap().0, Choice::Default);
@@ -469,7 +483,7 @@ mod tests {
     fn picking_an_unknown_preset_changes_nothing() {
         let mut bench = Bench::new();
         bench.pick(preset("labs"));
-        assert!(bench.switcher.pick(preset("gone"), bench.now).is_err());
+        assert!(bench.switcher.pick(preset("gone"), Origin::Tray, bench.now).is_err());
         assert_eq!(bench.after(0), None);
         assert_eq!(bench.switcher.active().unwrap().0, preset("labs"));
     }

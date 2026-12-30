@@ -8,6 +8,7 @@ use crate::{
 pub struct MockBackend {
     displays: Vec<(Display, DisplayState)>,
     rejecting: bool,
+    unplugged: bool,
 }
 
 impl MockBackend {
@@ -27,6 +28,7 @@ impl MockBackend {
                 (display(Self::SECOND, "Monitor 2", false), state),
             ],
             rejecting: false,
+            unplugged: false,
         }
     }
 
@@ -35,11 +37,19 @@ impl MockBackend {
         self.rejecting = rejecting;
     }
 
+    /// Acts as if there is no NVIDIA card until turned off again.
+    pub fn unplug(&mut self, unplugged: bool) {
+        self.unplugged = unplugged;
+    }
+
     fn change(
         &mut self,
         id: DisplayId,
         change: impl FnOnce(&mut DisplayState),
     ) -> Result<(), BackendError> {
+        if self.unplugged {
+            return Err(BackendError::NoDriver);
+        }
         if self.rejecting {
             return Err(BackendError::Rejected {
                 function: "the change",
@@ -65,6 +75,9 @@ impl Default for MockBackend {
 
 impl DisplayBackend for MockBackend {
     fn displays(&self) -> Result<Vec<Display>, BackendError> {
+        if self.unplugged {
+            return Err(BackendError::NoDriver);
+        }
         Ok(self.displays.iter().map(|(display, _)| display.clone()).collect())
     }
 

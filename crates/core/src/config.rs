@@ -1,7 +1,7 @@
 //! The user's presets and settings, stored as TOML.
 
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     fs, io,
     io::Write,
     path::{Path, PathBuf},
@@ -45,11 +45,29 @@ pub struct Settings {
     pub automatic: bool,
     /// Go back to Default when the game loses focus.
     pub restore_on_focus_loss: bool,
+    pub theme: Theme,
+    /// The first-run page has been read.
+    pub intro_seen: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    Dark,
+    Light,
+    /// Follow Windows.
+    #[default]
+    System,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { automatic: true, restore_on_focus_loss: true }
+        Self {
+            automatic: true,
+            restore_on_focus_loss: true,
+            theme: Theme::System,
+            intro_seen: false,
+        }
     }
 }
 
@@ -150,6 +168,53 @@ impl Config {
         self.games.iter().find(|game| game.exe.iter().any(|name| same_exe(name, exe)))
     }
 
+    /// Adds the presets and games of another config. Settings stay as they are.
+    /// Returns how many presets were added; ones already here are skipped.
+    pub fn import(&mut self, other: Config) -> Result<usize, ConfigError> {
+        let mut merged = self.clone();
+        let mut new_ids = HashMap::new();
+        let mut added = 0;
+        for mut preset in other.presets {
+            if self.preset(&preset.id) == Some(&preset) {
+                continue;
+            }
+            if merged.preset(&preset.id).is_some() {
+                let id = merged.new_id(&preset.name);
+                new_ids.insert(std::mem::replace(&mut preset.id, id.clone()), id);
+            }
+            merged.presets.push(preset);
+            added += 1;
+        }
+        for mut game in other.games {
+            // A game that is already here keeps its own automatic preset.
+            if self.game(&game.name).is_none() {
+                let renamed = game.default_preset.as_ref().and_then(|id| new_ids.get(id));
+                game.default_preset = renamed.cloned().or(game.default_preset);
+                merged.games.push(game);
+            }
+        }
+        merged.validate()?;
+        *self = merged;
+        Ok(added)
+    }
+
+    /// An ID for a new preset, readable in the file and not yet used.
+    pub fn new_id(&self, name: &str) -> String {
+        let words: Vec<String> = name
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_lowercase)
+            .collect();
+        let base = if words.is_empty() { "preset".into() } else { words.join("-") };
+        let mut id = base.clone();
+        let mut number = 2;
+        while self.preset(&id).is_some() {
+            id = format!("{base}-{number}");
+            number += 1;
+        }
+        id
+    }
+
     fn validate(&self) -> Result<(), ConfigError> {
         let check = |ok: bool, problem: String| {
             if ok { Ok(()) } else { Err(ConfigError::Invalid(problem)) }
@@ -225,7 +290,7 @@ displays = "primary"
         assert_eq!(labs.adjustment.brightness, Percent::new(55).unwrap());
         assert_eq!(labs.adjustment.gamma, Gamma::new(2.0).unwrap());
         assert_eq!(config.games[0].default_preset.as_deref(), Some("tarkov-labs"));
-        assert_eq!(config.settings, Settings { automatic: true, restore_on_focus_loss: true });
+        assert_eq!(config.settings, Settings::default());
     }
 
     #[test]
@@ -299,6 +364,53 @@ displays = "primary"
     fn two_games_cannot_share_an_exe() {
         let game = "\n[[games]]\nname = \"Copy\"\nexe = [\"escapefromtarkov.EXE\"]\n";
         assert!(error(&format!("{PLAN}{game}")).contains("escapefromtarkov.EXE"));
+    }
+
+    #[test]
+    fn new_ids_are_readable_and_unique() {
+        let mut config = Config::parse(PLAN).unwrap();
+        assert_eq!(config.new_id("Night raids!"), "night-raids");
+        assert_eq!(config.new_id("***"), "preset");
+        config.presets[0].id = "labs".into();
+        assert_eq!(config.new_id("Labs"), "labs-2");
+    }
+
+    #[test]
+    fn importing_into_an_empty_config_copies_everything_but_settings() {
+        let mut config = Config::default();
+        config.settings.automatic = false;
+        let mut other = Config::parse(PLAN).unwrap();
+        other.settings.theme = Theme::Light;
+        assert_eq!(config.import(other.clone()).unwrap(), 1);
+        assert_eq!((&config.games, &config.presets), (&other.games, &other.presets));
+        assert_eq!(config.settings, Settings { automatic: false, ..Settings::default() });
+    }
+
+    #[test]
+    fn importing_twice_adds_nothing_new() {
+        let mut config = Config::parse(PLAN).unwrap();
+        assert_eq!(config.import(config.clone()).unwrap(), 0);
+        assert_eq!(config, Config::parse(PLAN).unwrap());
+    }
+
+    #[test]
+    fn an_imported_preset_never_overwrites_a_different_one() {
+        let mut config = Config::parse(PLAN).unwrap();
+        let other = Config::parse(&PLAN.replace("brightness = 55", "brightness = 60")).unwrap();
+        assert_eq!(config.import(other).unwrap(), 1);
+        assert_eq!(config.presets[0].adjustment.brightness, Percent::new(55).unwrap());
+        assert_eq!(config.presets[1].adjustment.brightness, Percent::new(60).unwrap());
+        assert_eq!(config.presets[1].id, "labs");
+        assert_eq!(config.games[0].default_preset.as_deref(), Some("tarkov-labs"));
+        assert!(config.validate().is_ok());
+    }
+
+    #[test]
+    fn a_failed_import_changes_nothing() {
+        let mut config = Config::parse(PLAN).unwrap();
+        let other = Config::parse(&PLAN.replace("Escape from Tarkov", "Tarkov")).unwrap();
+        assert!(config.import(other).is_err(), "both games use the same exe");
+        assert_eq!(config, Config::parse(PLAN).unwrap());
     }
 
     #[test]
