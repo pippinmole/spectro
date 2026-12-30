@@ -66,8 +66,12 @@ cargo run -p ui --example demo -- rejected   # one state of the window, sample d
 
 ## Releasing
 
-Set `version` in `Cargo.toml` and merge it, then push a matching tag, such as
-`v0.1.0`. `release.yml` builds x64 and ARM64 and publishes both with checksums.
+Only when the user asks, with `/release`. It runs `scripts/release.sh`, which sets
+the version through a pull request and tags `main`. The tag makes `release.yml`
+build x64 and ARM64 and publish both with checksums. After changing the script,
+run `scripts/test-release.sh`.
+
+Release notes list pull requests by title, so write titles for users.
 
 ## Before committing
 
