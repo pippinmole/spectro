@@ -227,6 +227,7 @@ icon's tooltip says so, and the banner shows when the window next opens.
 | **Live preview on** | Switch on, status shows "Previewing" |
 | **No NVIDIA card or driver** | Message replaces the editor: `warn` triangle, "No NVIDIA card or driver found", "Check again" (primary) and "Get the driver". Sidebar still lists profiles |
 | **Driver rejected the change** | Banner, `err` border and icon: "The NVIDIA driver rejected this change. {name} is still on." or "Your display hasn't changed." Buttons "Report a problem" (link), "Copy details" (ghost) and "Try again" |
+| **Tray app not running** | Banner, `err` border and icon: "Spectro's tray app isn't running. Colours can't change until it is. Try again to start it." Same buttons. "Try again" starts it |
 | **Automatic switching paused** | Banner, `line` border, pause icon: "Automatic switching is paused. You can still switch from the tray." Button "Resume" |
 | **On automatically** | Status reads "Automatic, for {game}" |
 
@@ -246,8 +247,8 @@ Decided on 2026-12-30. These override the original mock-ups.
 | Turn off | The link in the title bar switches to Default. The tray has no "Turn off", because its Default row does the same |
 | Live preview | Undoes itself 15 seconds after the last change unless kept, and the switch turns off. While it counts down, the status reason reads "Goes back in {n} s" with "Keep" beside "Stop preview" |
 | Toast | Dropped. See [Toast](#toast) |
-| Tray menu | Native menu through `muda`. Same tick and order, with Default first and no "Turn off"; Windows decides the look |
-| Buttons that act on the display | The settings window sends `Apply`, `KeepPreview`, `TurnOff`, `SetPaused` and `Recheck` to the tray |
+| Tray menu | Native Win32 menu, drawn by Windows. Same tick and order, with Default first and no "Turn off"; Windows decides the look |
+| Buttons that act on the display | The settings window sends requests to the tray, listed in `crates/core/src/ipc.rs` |
 | Driver errors | The banner also has a "Report a problem" link to the issue tracker |
 
 ## Not drawn

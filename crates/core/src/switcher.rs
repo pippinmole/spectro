@@ -8,6 +8,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+use serde::{Deserialize, Serialize};
+
 use crate::{Adjustment, Config, DisplayTarget};
 
 /// Focus must settle for this long, so that alt-tab does not flicker.
@@ -17,7 +19,7 @@ const REAPPLY: Duration = Duration::from_secs(2);
 /// A preview nobody keeps undoes itself, in case the screen is unreadable.
 const PREVIEW: Duration = Duration::from_secs(15);
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Choice {
     /// The built-in preset with NVIDIA's own default values.
     Default,
@@ -26,13 +28,13 @@ pub enum Choice {
 }
 
 /// Where a manual choice was made.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Origin {
     Tray,
     Window,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Reason {
     Manual(Origin),
     /// The named game got focus.

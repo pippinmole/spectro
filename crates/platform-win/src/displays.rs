@@ -37,8 +37,10 @@ pub fn active() -> Result<Vec<ActiveDisplay>, BackendError> {
 type Config = (Vec<DISPLAYCONFIG_PATH_INFO>, Vec<DISPLAYCONFIG_MODE_INFO>);
 
 fn query() -> Result<Config, BackendError> {
-    let failed =
-        |error: WIN32_ERROR| BackendError::Windows { action: "list the displays", code: error.0 };
+    let failed = |error: WIN32_ERROR| BackendError::Windows {
+        action: "list the displays".into(),
+        code: error.0,
+    };
     // A display can appear between the two calls, so allow a few tries.
     for _ in 0..5 {
         let (mut path_count, mut mode_count) = (0, 0);

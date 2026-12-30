@@ -52,7 +52,7 @@ impl MockBackend {
         }
         if self.rejecting {
             return Err(BackendError::Rejected {
-                function: "the change",
+                function: "the change".into(),
                 message: "rejected by the mock".into(),
                 driver: "mock".into(),
             });

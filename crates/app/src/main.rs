@@ -1,48 +1,70 @@
-//! The `spectro` binary: tray by default, settings window with `--settings`.
+//! The `spectro` binary. The tray process owns the display, and the settings
+//! window is the same exe run with `--settings`.
 //!
-//! The tray does not exist yet, so the window drives a mock display: it edits
-//! the real config file but never changes the colours of the screen.
+//! On anything but Windows there is only the window, with a mock display.
+
+// Without this, Windows opens a console beside the window. Debug builds keep it
+// for their output.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+#[cfg(windows)]
+mod client;
+#[cfg(windows)]
+mod tray;
+#[cfg(any(windows, test))]
+mod worker;
 
 use std::{env, path::PathBuf, process::ExitCode};
 
 use spectro_core::Config;
-use ui::{
-    mock::{MockPlatform, MockTray},
-    model::Model,
-};
+use ui::model::Model;
 
 fn main() -> ExitCode {
-    match env::args().nth(1).as_deref() {
-        Some("--settings") => settings(),
-        None => {
-            println!("spectro {}", env!("CARGO_PKG_VERSION"));
-            println!("The tray is not built yet. Run with --settings to open the window.");
-            ExitCode::SUCCESS
-        }
-        Some(other) => {
-            eprintln!("Unknown option {other}. The only option is --settings.");
-            ExitCode::FAILURE
-        }
+    let option = env::args().nth(1);
+    let Some(path) = config_path() else {
+        return fail("Could not find a folder to keep the config in.");
+    };
+    match option.as_deref() {
+        Some("--settings") => settings(path),
+        #[cfg(windows)]
+        Some("--tray") => tray::run(path, false).unwrap_or(ExitCode::SUCCESS),
+        #[cfg(windows)]
+        Some("--reset") => tray::reset(),
+        #[cfg(windows)]
+        None => tray::run(path.clone(), true).unwrap_or_else(|| {
+            // Already in the tray, so opening it again asks for the window.
+            if platform_win::show_settings() { ExitCode::SUCCESS } else { settings(path) }
+        }),
+        #[cfg(not(windows))]
+        None => settings(path),
+        Some(other) => fail(&format!(
+            "Unknown option {other}. The options are --settings, --tray and --reset."
+        )),
     }
 }
 
-fn settings() -> ExitCode {
-    let Some(path) = config_path() else {
-        eprintln!("Could not find a folder to keep the config in.");
-        return ExitCode::FAILURE;
-    };
+/// Reports an error, in a box on Windows because release builds have no console.
+fn fail(message: &str) -> ExitCode {
+    eprintln!("{message}");
+    #[cfg(windows)]
+    platform_win::show_error(message);
+    ExitCode::FAILURE
+}
+
+fn settings(path: PathBuf) -> ExitCode {
     // A file that cannot be read is left alone, so nothing in it is lost.
     let config = match Config::load(&path) {
         Ok(config) => config,
-        Err(error) => {
-            eprintln!("{}: {error}", path.display());
-            return ExitCode::FAILURE;
-        }
+        Err(error) => return fail(&format!("{}: {error}", path.display())),
     };
-    println!("Mock display: your screen's colours will not change.");
-    println!("Config: {}", path.display());
-    let tray = Box::new(MockTray::new(config.clone()));
-    let platform = Box::new(MockPlatform { apps: vec![], starts_with_windows: false });
+    #[cfg(windows)]
+    let (tray, platform) = (Box::new(client::Client::new()), Box::new(client::Windows));
+    #[cfg(not(windows))]
+    let (tray, platform) = {
+        println!("Mock display: your screen's colours will not change.");
+        let platform = ui::mock::MockPlatform { apps: vec![], starts_with_windows: false };
+        (Box::new(ui::mock::MockTray::new(config.clone())), Box::new(platform))
+    };
     ui::run(Model::new(config, Some(path), tray, platform));
     ExitCode::SUCCESS
 }

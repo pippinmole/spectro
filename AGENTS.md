@@ -23,7 +23,7 @@ looks.
 | Crate | Purpose |
 |---|---|
 | `core` | Profiles, config, ramp maths, switching rules, `DisplayBackend` trait, mock |
-| `platform-win` | NVIDIA driver calls and Windows displays |
+| `platform-win` | NVIDIA driver calls, Windows displays, tray icon and the pipe |
 | `ui` | Settings window |
 | `app` | The `spectro` binary |
 | `probe` | Command-line tool to test the NVIDIA code on real hardware |
@@ -60,7 +60,8 @@ Use the same prefix for branch names and commit messages:
 ## Running it
 
 ```sh
-cargo run -p app -- --settings               # real config file, mock display
+cargo run -p app                             # tray and window; changes real colours on Windows
+cargo run -p app -- --reset                  # default colours, if the screen is unreadable
 cargo run -p ui --example demo -- rejected   # one state of the window, sample data
 ```
 
