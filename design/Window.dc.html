@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gammatray main window</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="gt" data-theme="{{theme}}" style="width: {{w}}; height: {{h}}; box-sizing: border-box; display: flex; position: relative; overflow: hidden">
+
+<sc-if value="{{showSide}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Profiles" style="width: {{sideW}}; flex: none; box-sizing: border-box; background: var(--side); display: flex; flex-direction: column">
+<div style="height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path></svg>
+<span style="font-weight: 600">Gammatray</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column">
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}"><p style="padding: 8px; color: var(--muted)">No profiles yet</p></sc-if>
+<sc-for list="{{profiles}}" as="p" hint-placeholder-count="4">
+<button class="ghost row" onClick="{{p.pick}}" aria-current="{{p.selected}}" style="height: 48px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px; text-align: left">
+<span style="width: 16px; flex: none; display: flex"><sc-if value="{{p.active}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="On"><path d="M3 8.5l3.5 3.5L13 4.5" fill="none" style="stroke: var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{p.name}}</span><sc-if value="{{p.dirty}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Unsaved changes" style="width: 6px; height: 6px; border-radius: 3px; background: var(--muted); flex: none"></span></sc-if></span>
+<span style="font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{p.gameName}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="padding: 8px; flex: none; display: flex; align-items: center; justify-content: space-between">
+<button class="ghost" onClick="{{openAdd}}" style="height: 40px; padding: 0 8px; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>Add profile</button>
+<button class="ghost row" aria-label="Settings" aria-current="{{isSettings}}" onClick="{{openSettings}}" style="width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.300a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.700.700l-.2.400a2 2 0 0 0 .7 2.700l.2.100a2 2 0 0 1 1 1.700v.500a2 2 0 0 1-1 1.800l-.2.100a2 2 0 0 0-.7 2.700l.2.400a2 2 0 0 0 2.700.700l.2-.1a2 2 0 0 1 2 0l.4.300a2 2 0 0 1 1 1.700v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.700l.4-.3a2 2 0 0 1 2 0l.2.100a2 2 0 0 0 2.700-.7l.2-.4a2 2 0 0 0-.7-2.700l-.2-.1a2 2 0 0 1-1-1.800v-.5a2 2 0 0 1 1-1.700l.2-.1a2 2 0 0 0 .7-2.700l-.2-.4a2 2 0 0 0-2.700-.7l-.2.100a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.700V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+</div>
+</nav>
+</sc-if>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding-left: 24px">
+<sc-if value="{{isFirst}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600">Gammatray</span></sc-if>
+<sc-if value="{{showSide}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="width: 8px; height: 8px; box-sizing: border-box; border-radius: 4px; flex: none; border: 2px solid {{dot}}; background: {{dotFill}}"></span>
+<span role="status" style="min-width: 0; display: flex; gap: 8px; white-space: nowrap"><span style="font-weight: 500">{{statusTitle}}</span><span style="color: var(--muted); overflow: hidden; text-overflow: ellipsis">{{statusWhy}}</span></span>
+<sc-if value="{{statusBtn}}" hint-placeholder-val="{{ true }}"><button class="link" onClick="{{statusAct}}">{{statusBtn}}</button></sc-if>
+</sc-if>
+<span style="flex: 1"></span>
+<div style="display: flex; flex: none">
+<button class="ghost" aria-label="Minimise" style="width: 48px; height: 40px; border-radius: 0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" stroke="currentColor"></path></svg></button>
+<button class="ghost" aria-label="Maximise" style="width: 48px; height: 40px; border-radius: 0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"></rect></svg></button>
+<button class="ghost" aria-label="Close to tray" style="width: 48px; height: 40px; border-radius: 0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"></path></svg></button>
+</div>
+</div>
+
+<sc-if value="{{isEditor}}" hint-placeholder-val="{{ true }}">
+<main style="flex: 1; min-height: 0; box-sizing: border-box; overflow-y: auto; background: var(--panel); border-top-left-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="flex: none; display: flex; align-items: center; gap: 8px">
+<input class="field" aria-label="Profile name" value="{{name}}" onChange="{{rename}}" style="flex: 0 1 232px; height: 40px; font-size: 20px; line-height: 24px; font-weight: 600">
+<span role="status" style="flex: 1; min-width: 0; color: var(--muted); padding-left: 8px; white-space: nowrap">{{dirtyNote}}</span>
+<button class="btn" onClick="{{reset}}">Reset</button>
+<button class="btn" onClick="{{save}}" disabled="{{noSave}}">Save</button>
+<button class="primary" onClick="{{apply}}">Apply</button>
+</div>
+
+<sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="flex: none; min-height: 48px; box-sizing: border-box; background: var(--well); border: 1px solid {{banner.line}}; border-radius: 8px; padding: 7px 8px 7px 16px; display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none; color: {{banner.tone}}"><path d="{{banner.icon}}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="flex: 1; min-width: 0; padding-left: 4px"><span style="font-weight: 500">{{banner.title}}</span> {{banner.text}}</span>
+<sc-if value="{{banner.extra}}" hint-placeholder-val="{{ false }}"><button class="ghost" style="height: 32px; padding: 0 16px; flex: none">{{banner.extra}}</button></sc-if>
+<button class="btn" onClick="{{banner.act}}">{{banner.btn}}</button>
+</div>
+</sc-if>
+
+<section aria-label="Preview" style="flex: 1 0 184px; box-sizing: border-box; background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 15px; display: flex; gap: 24px">
+<div style="flex: 1 1 0; max-width: 232px; display: flex; flex-direction: column; gap: 8px">
+<svg viewBox="0 0 216 192" preserveAspectRatio="none" role="img" aria-label="Curve of output brightness against input brightness" style="display: block; width: 100%; flex: 1 1 0; min-height: 0; border-radius: 4px; background: var(--panel)">
+<path d="M54 0v192M108 0v192M162 0v192M0 48h216M0 96h216M0 144h216" style="stroke: var(--grid)" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M0 192L216 0" style="stroke: var(--dis)" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="{{curve}}" style="stroke: var(--accent)" stroke-width="2" fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted)"><span>Dark</span><span>Bright</span></div>
+</div>
+<div style="flex: 1.6 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: var(--muted)">Dark tones, normal</span>
+<div aria-hidden="true" style="flex: 1; display: flex; border-radius: 4px; overflow: hidden"><sc-for list="{{tones}}" as="t" hint-placeholder-count="10"><div style="flex: 1; background: {{t.before}}"></div></sc-for></div>
+<span style="font-size: 12px; color: var(--muted)">{{afterLabel}}</span>
+<div aria-hidden="true" style="flex: 1; display: flex; border-radius: 4px; overflow: hidden"><sc-for list="{{tones}}" as="t" hint-placeholder-count="10"><div style="flex: 1; background: {{t.after}}"></div></sc-for></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><button class="sw" role="switch" aria-label="Live preview" aria-checked="{{live}}" onClick="{{toggleLive}}"><span></span></button><span>Live preview</span></div>
+<button class="btn" aria-pressed="{{comparing}}" onPointerDown="{{compareOn}}" onPointerUp="{{compareOff}}" onPointerLeave="{{compareOff}}" onKeyDown="{{compareKey}}" onKeyUp="{{compareOff}}" onBlur="{{compareOff}}">Hold to compare</button>
+</div>
+</div>
+</section>
+
+<div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px">
+<sc-for list="{{sliders}}" as="s" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-weight: 500">{{s.label}}</span>
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="flex: 1; position: relative; --fill: {{s.fill}}"><input type="range" aria-label="{{s.label}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.value}}" onChange="{{s.slide}}"><span aria-hidden="true" style="position: absolute; top: 24px; left: {{s.mark}}; width: 1px; height: 4px; background: var(--muted)"></span></div>
+<input class="field" type="number" aria-label="{{s.numLabel}}" min="{{s.min}}" max="{{s.max}}" step="{{s.step}}" value="{{s.text}}" onChange="{{s.type}}" onBlur="{{s.commit}}" style="width: 64px; text-align: right"></div>
+</div>
+</sc-for>
+</div>
+
+<div style="flex: none; display: flex; align-items: flex-start; gap: 32px; border-top: 1px solid var(--line); padding-top: 16px">
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="height: 24px; display: flex; align-items: center; gap: 8px; white-space: nowrap"><span style="flex: 1">Game</span><span>Use automatically</span><button class="sw" role="switch" aria-label="Use automatically for this game" aria-checked="{{auto}}" onClick="{{toggleAuto}}" disabled="{{noGame}}"><span></span></button></div>
+<select class="field" aria-label="Game" value="{{gameId}}" onChange="{{setGame}}" style="width: 100%"><option value="none">No game</option><option value="eft">Escape from Tarkov</option><option value="hunt">Hunt: Showdown</option></select></div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px"><span style="height: 24px; line-height: 24px">Monitor</span>
+<select class="field" aria-label="Monitor" style="width: 100%"><option>Monitor 1 (primary)</option><option>Monitor 2</option><option>All monitors</option></select></div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isNote}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; min-height: 0; box-sizing: border-box; background: var(--panel); border-top-left-radius: 8px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="color: {{note.tone}}"><path d="{{note.icon}}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<h1 style="font-size: 20px; line-height: 24px; font-weight: 600">{{note.title}}</h1>
+<p style="line-height: 24px; color: var(--muted)">{{note.text}}</p>
+<div style="display: flex; gap: 8px; padding-top: 8px"><button class="primary" onClick="{{note.act}}">{{note.btn}}</button><sc-if value="{{note.extra}}" hint-placeholder-val="{{ false }}"><button class="btn">{{note.extra}}</button></sc-if></div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; min-height: 0; box-sizing: border-box; overflow-y: auto; background: var(--panel); border-top-left-radius: 8px; padding: 16px 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="flex: none; height: 40px; font-size: 20px; line-height: 40px; font-weight: 600">Settings</h1>
+<div style="flex: none; display: flex; flex-direction: column">
+<sc-for list="{{toggles}}" as="t" hint-placeholder-count="3">
+<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line)"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span>{{t.label}}</span><span style="font-size: 12px; color: var(--muted)">{{t.help}}</span></div><button class="sw" role="switch" aria-label="{{t.label}}" aria-checked="{{t.on}}" onClick="{{t.flip}}"><span></span></button></div>
+</sc-for>
+<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line)"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span>Reset hotkey</span><span style="font-size: 12px; color: var(--muted)">Goes back to your normal colours from anywhere</span></div><button class="field" aria-label="Reset hotkey, Ctrl+Alt+0" style="width: 176px; text-align: left">Ctrl+Alt+0</button></div>
+<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; border-top: 1px solid var(--line)"><span style="flex: 1">Theme</span><select class="field" aria-label="Theme" value="{{theme}}" onChange="{{setTheme}}" style="width: 176px"><option value="dark">Dark</option><option value="light">Light</option><option value="dark-system">Same as Windows</option></select></div>
+<div style="min-height: 56px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line)"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span>Profiles file</span><span style="font-size: 12px; color: var(--muted)">Back up your profiles or move them to another PC</span></div><button class="btn">Import</button><button class="btn">Export</button></div>
+<div style="min-height: 56px; display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line)"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span>About Gammatray</span><span style="font-size: 12px; color: var(--muted)">Version 0.1.0. Free and open source, GPL-3.0</span></div><button class="btn">Source code</button></div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isFirst}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; min-height: 0; box-sizing: border-box; background: var(--panel); padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<div style="width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 32px">
+<h1 style="font-size: 24px; line-height: 32px; font-weight: 600">Before you start</h1>
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="font-size: 14px; line-height: 24px; font-weight: 600">It only changes display settings</h2><p style="line-height: 24px; color: var(--muted)">Gammatray sets brightness, contrast, gamma and digital vibrance on your NVIDIA card. It doesn't change your game or its files.</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="font-size: 14px; line-height: 24px; font-weight: 600">Every game has its own rules</h2><p style="line-height: 24px; color: var(--muted)">Some games may not allow display tools. Check the rules of each game before you play online.</p></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 style="font-size: 14px; line-height: 24px; font-weight: 600">You can always go back</h2><p style="line-height: 24px; color: var(--muted)">Press <span style="color: var(--text); font-weight: 500">Ctrl+Alt+0</span>, or right-click the tray icon and choose Turn off, to get your normal colours back.</p></div>
+</div>
+<div style="display: flex"><button class="primary" onClick="{{finishFirst}}" style="height: 40px">Got it</button></div>
+</div>
+</main>
+</sc-if>
+</div>
+
+<sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center">
+<section role="dialog" aria-modal="true" aria-label="Add profile" style="width: 480px; max-height: 528px; box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="font-size: 20px; line-height: 24px; font-weight: 600">Add profile</h1>
+<label style="display: flex; flex-direction: column; gap: 8px"><span>Name</span><input class="field" value="{{newName}}" onChange="{{setNewName}}" placeholder="For example, Night raids"></label>
+<div style="display: flex; flex-direction: column; gap: 8px; min-height: 0">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 24px"><span>Game</span><span style="font-size: 12px; color: var(--muted)">Running now</span></div>
+<div role="radiogroup" aria-label="Game" style="border: 1px solid var(--line); border-radius: 8px; background: var(--well); padding: 3px; display: flex; flex-direction: column; overflow-y: auto">
+<sc-for list="{{apps}}" as="a" hint-placeholder-count="4">
+<label class="opt" style="height: 40px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 6px; cursor: pointer"><input type="radio" name="app" checked="{{a.on}}" onChange="{{a.pick}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex: none; color: var(--muted)"><path d="{{a.icon}}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1">{{a.name}}</span><span style="font-size: 12px; color: var(--muted)">{{a.exe}}</span></label>
+</sc-for>
+</div>
+<div style="display: flex"><button class="btn">Browse for an .exe</button></div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px"><span>Start from</span><select class="field" value="{{startFrom}}" onChange="{{setStart}}"><option value="">Normal colours</option><option value="labs">Copy of Labs</option><option value="inter">Copy of Interchange</option></select></label>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px"><button class="btn" onClick="{{closeAdd}}">Cancel</button><button class="primary" onClick="{{addProfile}}" disabled="{{cantAdd}}">Add profile</button></div>
+</section>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"view":{"editor":"enum","options":["main","auto","settings","add","first","empty","unsaved","live","nocard","rejected","paused"],"default":"main"},"w":{"editor":null,"default":"960px"},"h":{"editor":null,"default":"640px"},"$preview":{"width":960,"height":640}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = this.initial(props.view ?? 'main', props.theme ?? 'dark');
+  }
+  componentDidUpdate(prev) {
+    if (prev.view !== this.props.view || prev.theme !== this.props.theme) this.setState(this.initial(this.props.view ?? 'main', this.props.theme ?? 'dark'));
+  }
+  initial(view, theme) {
+    const P = (id, game, name, b, c, g, v) => ({ id, game, name, b, c, g, v });
+    const s = {
+      profiles: [P('labs', 'eft', 'Labs', 55, 70, 2, 50), P('inter', 'eft', 'Interchange', 52, 60, 1.6, 55), P('customs', 'eft', 'Customs', 50, 55, 1.3, 60), P('def', 'hunt', 'Default', 50, 50, 1, 50)],
+      sel: 'labs', active: 'labs', autoFor: { eft: 'labs' }, why: 'Manual, turned on from the tray', dirty: {}, live: false, comparing: false, draft: {},
+      rejected: false, paused: false, nocard: false, page: 'editor', adding: false, theme,
+      newName: '', newApp: 'eft', startFrom: '', boot: true, restore: true
+    };
+    if (view === 'auto') s.why = 'Automatic, for Escape from Tarkov';
+    if (view === 'settings') s.page = 'settings';
+    if (view === 'first') s.page = 'first';
+    if (view === 'add') { s.adding = true; s.newName = 'Night raids'; }
+    if (view === 'empty') { s.profiles = []; s.active = null; s.sel = null; }
+    if (view === 'unsaved') { s.profiles[0].g = 2.2; s.profiles[0].b = 58; s.dirty = { labs: true }; }
+    if (view === 'live') { s.sel = 'inter'; s.profiles[1].g = 1.85; s.dirty = { inter: true }; s.live = true; }
+    if (view === 'nocard') { s.nocard = true; s.active = null; }
+    if (view === 'rejected') { s.sel = 'inter'; s.rejected = true; }
+    if (view === 'paused') s.paused = true;
+    return s;
+  }
+  lut(p) {
+    const c = (p.c / 100 - 0.5) * 2, b = (p.b / 100 - 0.5) * 2;
+    let off = c > 0 ? c * -25.4 : c * -32;
+    const range = 255 + off * 2;
+    off += b * (range / 5);
+    return (x) => Math.min(1, Math.pow(Math.max(0, (x * 255 + off) / range), 1 / p.g));
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), names = { eft: 'Escape from Tarkov', hunt: 'Hunt: Showdown', none: 'No game' };
+    const cur = s.profiles.find((p) => p.id === s.sel) ?? { id: '', game: 'none', name: '', b: 50, c: 50, g: 1, v: 50 };
+    const act = s.profiles.find((p) => p.id === s.active);
+    const edit = (patch) => this.setState((st) => ({ dirty: { ...st.dirty, [st.sel]: true }, profiles: st.profiles.map((p) => p.id === st.sel ? { ...p, ...patch } : p) }));
+    const defs = [['b', 'Brightness', 0, 100, 1, 50], ['c', 'Contrast', 0, 100, 1, 50], ['g', 'Gamma', 0.3, 2.8, 0.01, 1], ['v', 'Digital vibrance', 0, 100, 1, 50]];
+    const pos = (v, a, z) => 'calc(4px + (100% - 8px) * ' + ((v - a) / (z - a)).toFixed(4) + ')';
+    const sliders = defs.map(([k, label, min, max, step, def]) => ({
+      label, numLabel: label + ' value', min, max, step, value: cur[k], fill: pos(cur[k], min, max), mark: pos(def, min, max),
+      text: s.draft[k] ?? (k === 'g' ? cur[k].toFixed(2) : String(Math.round(cur[k]))),
+      slide: (e) => edit({ [k]: parseFloat(e.target.value) }),
+      type: (e) => { const t = e.target.value, n = parseFloat(t); set({ draft: { [k]: t } }); if (n >= min && n <= max) edit({ [k]: n }); },
+      commit: () => { const n = parseFloat(s.draft[k]); if (!isNaN(n)) edit({ [k]: Math.min(max, Math.max(min, n)) }); set({ draft: {} }); }
+    }));
+    const f = this.lut(s.comparing ? { b: 50, c: 50, g: 1 } : cur);
+    let curve = '';
+    for (let i = 0; i <= 72; i++) curve += (i ? 'L' : 'M') + (i * 3) + ' ' + (191 - f(i / 72) * 190).toFixed(1);
+    const grey = (x) => { const n = Math.round(x * 255); return 'rgb(' + n + ',' + n + ',' + n + ')'; };
+    const tones = Array.from({ length: 10 }, (_, i) => { const x = i * 7 / 255; return { before: grey(x), after: grey(f(x)) }; });
+    const empty = !s.profiles.length, dirty = !!s.dirty[s.sel], previewing = s.live && !s.nocard && !empty && (s.sel !== s.active || dirty);
+    const st = s.nocard ? { t: "Can't change colours", w: 'No NVIDIA card or driver found', dot: 'var(--warn)' }
+      : previewing ? { t: 'Previewing ' + cur.name, w: act && act.id !== cur.id ? act.name + ' comes back when you stop' : 'Not saved or applied yet', dot: 'var(--accent)', b: 'Stop preview', a: () => set({ live: false }) }
+      : act ? { t: act.name + ' is on', w: s.why, dot: 'var(--accent)', fill: 1, b: 'Turn off', a: () => set({ active: null }) }
+      : { t: 'No profile is on', w: 'Your display is using its normal colours', dot: 'var(--dis)' };
+    const warnIcon = 'M8 2.5L14 13H2zM8 6.500v3M8 11.250v.01', pauseIcon = 'M5.500 3.500v9M10.500 3.500v9';
+    const banner = s.rejected ? { title: 'The NVIDIA driver rejected this change.', text: act ? act.name + ' is still on.' : 'Your display hasn\'t changed.', tone: 'var(--err)', line: 'var(--err)', icon: warnIcon, extra: 'Copy details', btn: 'Try again', act: () => set({ rejected: false, active: s.sel, why: 'Manual, turned on from this window' }) }
+      : s.paused ? { title: 'Automatic switching is paused.', text: 'You can still switch from the tray.', tone: 'var(--text)', line: 'var(--line)', icon: pauseIcon, btn: 'Resume', act: () => set({ paused: false }) } : null;
+    const note = s.nocard ? { title: 'No NVIDIA card or driver found', text: 'Gammatray needs an NVIDIA card with its driver installed. On a laptop, your screen may be running on the other graphics chip. Your profiles are safe.', tone: 'var(--warn)', icon: 'M16 5L28 26H4zM16 13v6M16 22.500v.01', btn: 'Check again', extra: 'Get the driver', act: () => set({ nocard: false }) }
+      : { title: 'Add your first profile', text: 'A profile saves how bright and colourful your screen looks. Make one for each game or map, then switch from the tray or let it happen when the game starts.', tone: 'var(--muted)', icon: 'M4 8h13M25 8h3M4 16h3M15 16h13M4 24h13M25 24h3M21 4.500v7M11 12.500v7M21 20.500v7', btn: 'Add profile', act: () => set({ adding: true }) };
+    const pad = 'M4.5 4h7a3.5 3.5 0 0 1 3.4 4.2l-.6 3a1.8 1.8 0 0 1-3.2.7L10 10.5H6l-1.1 1.4a1.8 1.8 0 0 1-3.2-.7l-.6-3A3.5 3.5 0 0 1 4.5 4zM5.5 6v2.5M4.25 7.25h2.5M10.5 7.25h.01';
+    const apps = [['eft', names.eft, 'EscapeFromTarkov.exe', pad], ['hunt', names.hunt, 'HuntGame.exe', pad], ['none', 'No game, I\'ll switch by hand', '', 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM3.800 3.800l8.400 8.400']].map(([id, name, exe, icon]) => ({ name, exe, icon, on: s.newApp === id, pick: () => set({ newApp: id }) }));
+    const page = s.page === 'editor' ? (s.nocard || empty ? 'note' : 'editor') : s.page;
+    const flip = (k) => () => set({ [k]: !s[k] });
+    return {
+      theme: s.theme, w: this.props.w ?? '960px', h: this.props.h ?? '640px', sideW: parseInt(this.props.w ?? 960) < 900 ? '208px' : '224px',
+      showSide: page !== 'first', isEditor: page === 'editor', isNote: page === 'note', isSettings: page === 'settings', isFirst: page === 'first', isEmpty: empty,
+      profiles: s.profiles.map((p) => ({ name: p.name, gameName: names[p.game], selected: p.id === s.sel && page !== 'settings', active: p.id === s.active, dirty: !!s.dirty[p.id], pick: () => set({ sel: p.id, draft: {}, page: 'editor', rejected: false }) })),
+      sliders, curve, tones, banner, note, apps, name: cur.name, rename: (e) => edit({ name: e.target.value }),
+      afterLabel: s.comparing ? 'Showing normal colours' : 'Dark tones, with ' + cur.name,
+      live: s.live, toggleLive: flip('live'), comparing: s.comparing, compareOn: () => set({ comparing: true }), compareOff: () => { if (this.state.comparing) set({ comparing: false }); },
+      compareKey: (e) => { if (e.key === ' ' || e.key === 'Enter') set({ comparing: true }); },
+      gameId: cur.game, noGame: cur.game === 'none', setGame: (e) => { if (s.autoFor[cur.game] === cur.id) set({ autoFor: { ...s.autoFor, [cur.game]: null } }); edit({ game: e.target.value }); },
+      auto: cur.game !== 'none' && s.autoFor[cur.game] === cur.id, toggleAuto: () => set({ autoFor: { ...s.autoFor, [cur.game]: s.autoFor[cur.game] === cur.id ? null : cur.id } }),
+      reset: () => { edit({ b: 50, c: 50, g: 1, v: 50 }); set({ draft: {} }); },
+      noSave: !dirty, dirtyNote: dirty ? 'Unsaved changes' : '', save: () => set({ dirty: { ...s.dirty, [s.sel]: false } }),
+      apply: () => set({ active: s.sel, why: 'Manual, turned on from this window', rejected: false }),
+      statusTitle: st.t, statusWhy: st.w, statusBtn: st.b ?? '', statusAct: st.a, dot: st.dot, dotFill: st.fill ? st.dot : 'transparent',
+      openSettings: () => set({ page: 'settings' }), finishFirst: () => set({ ...this.initial('empty', s.theme) }),
+      toggles: [
+        { label: 'Start with Windows', help: 'Opens in the tray, without a window', on: s.boot, flip: flip('boot') },
+        { label: 'Automatic switching', help: 'Turns a profile on when its game gets focus', on: !s.paused, flip: flip('paused') },
+        { label: 'Restore colours when the game loses focus', help: 'Goes back to whatever was on before', on: s.restore, flip: flip('restore') }
+      ],
+      setTheme: (e) => set({ theme: e.target.value }),
+      adding: s.adding, openAdd: () => set({ adding: true, newName: '' }), closeAdd: () => set({ adding: false }), newName: s.newName, setNewName: (e) => set({ newName: e.target.value }),
+      startFrom: s.startFrom, setStart: (e) => set({ startFrom: e.target.value }), cantAdd: !s.newName.trim(),
+      addProfile: () => { const from = s.profiles.find((p) => p.id === s.startFrom) ?? { b: 50, c: 50, g: 1, v: 50 }, id = 'n' + Date.now(); set({ profiles: [...s.profiles, { ...from, id, name: s.newName.trim(), game: s.newApp }], sel: id, adding: false, page: 'editor', draft: {} }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
