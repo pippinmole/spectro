@@ -3,8 +3,8 @@
 Spectro is a free, open source Windows app that switches brightness, contrast,
 gamma and digital vibrance on NVIDIA cards, by hand or when a game takes focus.
 
-The settings window works, but on a mock display. The NVIDIA code is written and
-has never run on real hardware. This page lists what is left, in order.
+The settings window and the tray work together and drive the NVIDIA code, but
+nobody has confirmed yet that the colours on a real screen are right. This page lists what is left, in order.
 
 ## 1. Test on a Windows PC with an NVIDIA card
 
@@ -28,22 +28,22 @@ compare, and check NVIDIA's sliders.
 Done when a profile works from the tray, and killing the app then starting it
 again restores the display.
 
-- [ ] Tray icon and native menu: profiles with Default first, Pause automatic
+- [x] Tray icon and native menu: profiles with Default first, Pause automatic
       switching, Settings, Quit
-- [ ] Drive the NVIDIA backend from the tray process
-- [ ] Named pipe between the settings window and the tray, for the current user
-      only: `Preview`, `KeepPreview`, `CancelPreview`, `Apply`, `TurnOff`,
-      `SetPaused`, `Recheck`, `Reload`, `GetStatus`
-- [ ] Stop a preview if the settings window disconnects. The tray runs the
+- [x] Drive the NVIDIA backend from the tray process
+- [x] Named pipe between the settings window and the tray, for the current user
+      only
+- [x] Stop a preview if the settings window disconnects. The tray runs the
       15-second timer, so it works even if the window hangs
-- [ ] Allow only one tray at a time, with a named mutex
-- [ ] Save the original colours before the first change, and restore them on
+- [x] Allow only one tray at a time, with a named mutex
+- [x] Save the original colours before the first change, and restore them on
       Quit, logoff and panic
-- [ ] Restore them at launch after an unclean exit. Otherwise change nothing at
+- [x] Restore them at launch after an unclean exit. Otherwise change nothing at
       launch
-- [ ] `spectro --reset`, which applies Default when the screen is unreadable
-- [ ] Reapply after sleep, display changes and driver resets
-- [ ] Say so in the tray tooltip when the driver rejects a change
+- [x] `spectro --reset`, which applies Default when the screen is unreadable
+- [x] Reapply after sleep and display changes
+- [ ] Reapply after driver resets
+- [x] Say so in the tray tooltip when the driver rejects a change
 - [ ] Start with Windows, off by default
 - [ ] Log the driver version with every failure
 

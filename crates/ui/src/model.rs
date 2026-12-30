@@ -328,9 +328,13 @@ impl Model {
                 Problem { error: BackendError::UnknownDisplay(_), .. } => {
                     "This profile's monitor isn't connected."
                 }
+                Problem { error: BackendError::NoTray, .. } => "Spectro's tray app isn't running.",
                 _ => "The NVIDIA driver rejected this change.",
             };
             let text = match &self.status.on {
+                _ if problem.error == BackendError::NoTray => {
+                    "Colours can't change until it is. Try again to start it.".into()
+                }
                 _ if problem.vibrance_only => "The other colours were.".into(),
                 Some((choice, _)) => format!("{} is still on.", self.name_of(choice)),
                 None => "Your display hasn't changed.".into(),

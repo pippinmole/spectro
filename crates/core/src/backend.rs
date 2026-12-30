@@ -1,13 +1,13 @@
 //! What the app needs from a display driver.
 
-use std::{fmt, str::FromStr};
+use std::{borrow::Cow, fmt, str::FromStr};
 
 use serde::{Deserialize, Serialize};
 
 use crate::{Adjustment, NvidiaColor, Vibrance};
 
 /// NVIDIA's ID for a connected display.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct DisplayId(pub u32);
 
 impl fmt::Display for DisplayId {
@@ -73,7 +73,7 @@ impl From<DisplayTarget> for String {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Display {
     pub id: DisplayId,
     pub name: String,
@@ -107,7 +107,7 @@ pub struct Applied {
     pub vibrance: Result<(), BackendError>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error, Serialize, Deserialize)]
 pub enum BackendError {
     #[error("no NVIDIA driver found")]
     NoDriver,
@@ -116,11 +116,14 @@ pub enum BackendError {
     #[error("display {0} is not connected to an NVIDIA card")]
     UnknownDisplay(DisplayId),
     #[error("{function} is missing from NVIDIA driver {driver}")]
-    MissingFunction { function: &'static str, driver: String },
+    MissingFunction { function: Cow<'static, str>, driver: String },
     #[error("NVIDIA driver {driver} rejected {function}: {message}")]
-    Rejected { function: &'static str, message: String, driver: String },
+    Rejected { function: Cow<'static, str>, message: String, driver: String },
     #[error("Windows could not {action} (error {code})")]
-    Windows { action: &'static str, code: u32 },
+    Windows { action: Cow<'static, str>, code: u32 },
+    /// Only the settings window sees this one.
+    #[error("Spectro's tray app is not running")]
+    NoTray,
 }
 
 pub trait DisplayBackend {

@@ -167,7 +167,7 @@ impl NvidiaBackend {
         let address = self.address(function);
         if address.is_null() {
             return Err(BackendError::MissingFunction {
-                function: function.name,
+                function: function.name.into(),
                 driver: self.driver.clone(),
             });
         }
@@ -181,7 +181,7 @@ impl NvidiaBackend {
             return Ok(());
         }
         Err(BackendError::Rejected {
-            function: function.name,
+            function: function.name.into(),
             message: self.error_message(status),
             driver: self.driver.clone(),
         })
@@ -364,5 +364,5 @@ fn is_missing(error: &windows::core::Error) -> bool {
 }
 
 fn registry_error(action: &'static str, error: &windows::core::Error) -> BackendError {
-    BackendError::Windows { action, code: error.code().0 as u32 }
+    BackendError::Windows { action: action.into(), code: error.code().0 as u32 }
 }

@@ -15,5 +15,11 @@ path = "src/main.rs"
 core.workspace = true
 ui.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+platform-win.workspace = true
+
 [lints]
 workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

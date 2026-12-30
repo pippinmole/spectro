@@ -2,13 +2,15 @@
 
 use std::{collections::BTreeMap, time::Instant};
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     Adjustment, BackendError, Choice, Config, Display, DisplayBackend, DisplayId, DisplayState,
     DisplayTarget, Origin, Reason, Switcher, Target, UnknownPreset,
 };
 
 /// A change the driver did not make.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Problem {
     /// The preset that was being turned on, unless it was a preview.
     pub choice: Option<Choice>,
