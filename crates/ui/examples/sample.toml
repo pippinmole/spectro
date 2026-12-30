@@ -1,0 +1,51 @@
+# The design's sample data. Never ship it: see design/SPEC.md.
+version = 1
+
+[settings]
+theme = "dark"
+intro_seen = true
+
+[[games]]
+name = "Escape from Tarkov"
+exe = ["EscapeFromTarkov.exe"]
+default_preset = "labs"
+
+[[games]]
+name = "Hunt: Showdown"
+exe = ["HuntGame.exe"]
+
+[[presets]]
+id = "labs"
+name = "Labs"
+game = "Escape from Tarkov"
+brightness = 55
+contrast = 70
+gamma = 2.0
+vibrance = 50
+
+[[presets]]
+id = "interchange"
+name = "Interchange"
+game = "Escape from Tarkov"
+brightness = 52
+contrast = 60
+gamma = 1.6
+vibrance = 55
+
+[[presets]]
+id = "customs"
+name = "Customs"
+game = "Escape from Tarkov"
+brightness = 50
+contrast = 55
+gamma = 1.3
+vibrance = 60
+
+[[presets]]
+id = "bayou"
+name = "Bayou"
+game = "Hunt: Showdown"
+brightness = 50
+contrast = 50
+gamma = 1.2
+vibrance = 50

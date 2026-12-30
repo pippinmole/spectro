@@ -1,0 +1,26 @@
+[package]
+name = "ui"
+description = "Settings window for Spectro"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+core.workspace = true
+# GPUI is pre-1.0 and breaks between releases, so pin exact versions. Upgrade
+# all four together: gpui-component names the gpui version it needs.
+gpui = "=0.3.0"
+gpui-base = "=1.2.0"
+gpui-component = "=1.2.0"
+# `runtime_shaders` lets a Mac build without the full Xcode.
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "runtime_shaders"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+gpui = { version = "=0.3.0", features = ["test-support"] }
+gpui_platform = { version = "=0.3.0", features = ["test-support"] }
+tempfile = "3.27.0"
