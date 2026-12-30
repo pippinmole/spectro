@@ -25,11 +25,17 @@ use windows::{
         Foundation::ERROR_FILE_NOT_FOUND,
         System::LibraryLoader::{GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW},
     },
-    core::{s, w},
+    core::{PCWSTR, s, w},
 };
 use windows_registry::CURRENT_USER;
 
 use crate::displays;
+
+/// ARM drivers name their native library differently. `nvapi64.dll` is also there,
+/// but only for x64 programs:
+/// <https://docs.nvidia.com/rtx-spark/rtx-spark-porting-guide/0.1.0/porting/nvapi.html>
+const LIBRARY: PCWSTR =
+    if cfg!(target_arch = "aarch64") { w!("nvapia64.dll") } else { w!("nvapi64.dll") };
 
 struct Function {
     name: &'static str,
@@ -118,9 +124,8 @@ impl NvidiaBackend {
     pub fn new() -> Result<Self, BackendError> {
         // SAFETY: this loads NVIDIA's own library, from System32 only, so a file
         // planted beside the exe is never used. It stays loaded until exit.
-        let library =
-            unsafe { LoadLibraryExW(w!("nvapi64.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32) }
-                .map_err(|_| BackendError::NoDriver)?;
+        let library = unsafe { LoadLibraryExW(LIBRARY, None, LOAD_LIBRARY_SEARCH_SYSTEM32) }
+            .map_err(|_| BackendError::NoDriver)?;
         // SAFETY: `library` is a valid module and the name is null-terminated.
         let query = unsafe { GetProcAddress(library, s!("nvapi_QueryInterface")) }
             .ok_or(BackendError::NoDriver)?;
