@@ -1,36 +1,10 @@
 # Spectro UI spec
 
-Written from the HTML/CSS in this folder, for rebuilding natively with GPUI and
-`gpui-component`. The HTML is a visual reference only: never embed it.
+How the settings window and tray menu look and behave. It was written from HTML
+mock-ups, which are no longer kept here.
 
-- The design decides how the UI looks. `../PLAN.md` decides architecture, scope
-  and behaviour. Where they disagreed, see
-  [Changes from the design](#changes-from-the-design), already applied below.
 - All sizes are logical pixels.
-- The design says **profile** where PLAN.md says **preset**. UI text says
-  "profile"; code and config keep `preset`.
-
-## Source files
-
-Copied unchanged on 2026-12-30 from version `1798643369-92f1` of the
-[Gammatray UI canvas](https://claude.ai/code/artifact/a5ccbb10-f088-4d0e-a504-de9724763cf9).
-The pages load a `support.js` that belongs to the canvas, so they do not render
-from this folder. View them at the link; read them here for exact values.
-
-| File | What it is |
-|---|---|
-| `Window.dc.html` | The main window and every one of its views. **Source of truth** |
-| `ui.css` | Tokens and control states. **Source of truth** |
-| `Light`, `AddProfile`, `Settings`, `FirstRun`, `Empty`, `Unsaved`, `LivePreview`, `NoCard`, `Rejected`, `Paused`, `MinSize` | `Window` opened in one view |
-| `TrayMenu.dc.html` | Tray menu |
-| `StyleSheet.dc.html` | Tokens, control states, toast |
-| `canvas.json` | Board positions and titles |
-| `Main.dc.html`, `DirectionB.dc.html` | Superseded first directions. Do not build from these |
-
-The mock-ups use the app's old name, Gammatray. The app is now called Spectro.
-
-Profile names, games, exe names and values in the mock-ups are sample data. Do
-not ship them (PLAN.md: no game-branded presets by default).
+- UI text says **profile**; code and config say `preset`.
 
 ## Tokens
 
@@ -130,9 +104,12 @@ default value.
 The number box beside each slider is 64 wide, right-aligned, with no spinner. It
 applies while typing if the value is in range, and clamps when it loses focus.
 
+Vibrance maps onto the driver's own range: 0 is its minimum, 50 its default and
+100 its maximum.
+
 **Icons** are 16 x 16 outlines, 1.5 stroke (tick 2, game list 1.25), in the
-current text colour. Paths are in the source. The app mark is a circle with its
-right half filled.
+current text colour. Paths are in
+`crates/ui/src/icons.rs`. The app mark is a circle with its right half filled.
 
 ## Screens
 
@@ -190,9 +167,8 @@ Top to bottom:
    Turning it on for one profile turns it off for that game's others. Monitor
    lists each monitor, marks the primary, and ends with "All monitors".
 
-The curve and strips must use the ramp function in `core`, not the formula in
-`Window.dc.html`. They match for the Labs values (within 0.001) but drift apart
-below 50 contrast (by up to 0.16 near black).
+The curve and strips must use the ramp function in `core`, so they match what the
+driver is sent.
 
 **Hold to compare** shows normal colours only while held by pointer, Space or
 Enter, and ends on release, pointer leaving or loss of focus. While held, the
@@ -217,7 +193,7 @@ with a 1px `line` above; label with 12px help text below.
 
 | Row | Help text | Control |
 |---|---|---|
-| Start with Windows | Opens in the tray, without a window | Switch. Drawn on, but **off** by default (PLAN.md) |
+| Start with Windows | Opens in the tray, without a window | Switch. Drawn on, but **off** by default |
 | Automatic switching | Turns a profile on when its game gets focus | Switch, same state as the tray's pause |
 | Restore colours when the game loses focus | Goes back to Default | Switch, on by default |
 | Theme | – | Select, 176 wide: Dark, Light, Same as Windows |
@@ -228,9 +204,8 @@ with a 1px `line` above; label with 12px help text below.
 
 No sidebar and no status; the app name sits in the title bar. Centred column, up
 to 480 wide, 32 gap: "Before you start", three heading-and-paragraph pairs (24
-apart), then "Got it" (40 high), which leads to the empty state. Use the wording
-in `Window.dc.html`, except the last paragraph, which becomes: "Right-click the
-tray icon and choose Default to get your normal colours back."
+apart), then "Got it" (40 high), which leads to the empty state. The wording is in
+`crates/ui/src/pages.rs`.
 
 ### Tray menu
 
@@ -260,7 +235,7 @@ Rejected wins over paused if both apply. Banner: at least 48 high, `well`, radiu
 
 ## Changes from the design
 
-Decided on 2026-12-30. These override the HTML in this folder.
+Decided on 2026-12-30. These override the original mock-ups.
 
 | Topic | Decision |
 |---|---|
@@ -277,7 +252,7 @@ Decided on 2026-12-30. These override the HTML in this folder.
 
 ## Not drawn
 
-Built in milestone 3 without a design. Change these if you want them otherwise:
+Built without a design. Change these if you want them otherwise:
 
 | Topic | What it does |
 |---|---|
@@ -294,6 +269,4 @@ Built in milestone 3 without a design. Change these if you want them otherwise:
 Still open:
 
 - Duplicating or reordering profiles
-- HDR message, if the milestone 2 tests show one is needed
-- How the 0–100 vibrance slider maps onto the driver's own range, which PLAN.md
-  says to read from the driver
+- HDR message, if tests on real hardware show one is needed

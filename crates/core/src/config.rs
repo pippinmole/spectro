@@ -263,7 +263,7 @@ mod tests {
     use super::*;
     use crate::{Gamma, Percent};
 
-    const PLAN: &str = r#"
+    const EXAMPLE: &str = r#"
 version = 1
 
 [[games]]
@@ -288,8 +288,8 @@ displays = "primary"
     }
 
     #[test]
-    fn reads_the_example_from_the_plan() {
-        let config = Config::parse(PLAN).unwrap();
+    fn reads_the_example() {
+        let config = Config::parse(EXAMPLE).unwrap();
         let labs = config.preset("tarkov-labs").unwrap();
         assert_eq!(labs.adjustment.brightness, Percent::new(55).unwrap());
         assert_eq!(labs.adjustment.gamma, Gamma::new(2.0).unwrap());
@@ -301,7 +301,7 @@ displays = "primary"
     fn saving_and_loading_changes_nothing() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("spectro").join("config.toml");
-        let mut config = Config::parse(PLAN).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
         config.settings.restore_on_focus_loss = false;
         config.save(&path).unwrap();
         assert_eq!(Config::load(&path).unwrap(), config);
@@ -317,7 +317,7 @@ displays = "primary"
     fn saving_keeps_one_backup_and_no_leftovers() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("config.toml");
-        let first = Config::parse(PLAN).unwrap();
+        let first = Config::parse(EXAMPLE).unwrap();
         first.save(&path).unwrap();
         Config::default().save(&path).unwrap();
         assert_eq!(Config::load(&path).unwrap(), Config::default());
@@ -329,7 +329,7 @@ displays = "primary"
     fn an_invalid_config_is_never_written() {
         let folder = tempfile::tempdir().unwrap();
         let path = folder.path().join("config.toml");
-        let mut config = Config::parse(PLAN).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
         config.save(&path).unwrap();
         config.presets.push(config.presets[0].clone());
         assert!(config.save(&path).is_err());
@@ -345,20 +345,22 @@ displays = "primary"
 
     #[test]
     fn mistakes_are_explained() {
-        let twice = format!("{PLAN}{}", &PLAN[PLAN.find("[[presets]]").unwrap()..]);
+        let twice = format!("{EXAMPLE}{}", &EXAMPLE[EXAMPLE.find("[[presets]]").unwrap()..]);
         assert!(error(&twice).contains("tarkov-labs"));
-        assert!(error(&PLAN.replace("\"tarkov-labs\"\nauto", "\"gone\"\nauto")).contains("gone"));
         assert!(
-            error(&PLAN.replace("game = \"Escape from Tarkov\"", "game = \"Hunt\""))
+            error(&EXAMPLE.replace("\"tarkov-labs\"\nauto", "\"gone\"\nauto")).contains("gone")
+        );
+        assert!(
+            error(&EXAMPLE.replace("game = \"Escape from Tarkov\"", "game = \"Hunt\""))
                 .contains("Hunt")
         );
-        assert!(error(&PLAN.replace("gamma = 2.0", "gamma = 9.0")).contains('9'));
-        assert!(error(&PLAN.replace("id = \"tarkov-labs\"", "id = \"\"")).contains("ID"));
+        assert!(error(&EXAMPLE.replace("gamma = 2.0", "gamma = 9.0")).contains('9'));
+        assert!(error(&EXAMPLE.replace("id = \"tarkov-labs\"", "id = \"\"")).contains("ID"));
     }
 
     #[test]
     fn a_game_cannot_use_another_games_preset() {
-        let text = format!("{PLAN}\n[[games]]\nname = \"Hunt\"\nexe = [\"HuntGame.exe\"]\n");
+        let text = format!("{EXAMPLE}\n[[games]]\nname = \"Hunt\"\nexe = [\"HuntGame.exe\"]\n");
         let mut config = Config::parse(&text).unwrap();
         config.games[1].default_preset = Some("tarkov-labs".into());
         assert!(config.validate().unwrap_err().to_string().contains("Hunt"));
@@ -367,12 +369,12 @@ displays = "primary"
     #[test]
     fn two_games_cannot_share_an_exe() {
         let game = "\n[[games]]\nname = \"Copy\"\nexe = [\"escapefromtarkov.EXE\"]\n";
-        assert!(error(&format!("{PLAN}{game}")).contains("escapefromtarkov.EXE"));
+        assert!(error(&format!("{EXAMPLE}{game}")).contains("escapefromtarkov.EXE"));
     }
 
     #[test]
     fn new_ids_are_readable_and_unique() {
-        let mut config = Config::parse(PLAN).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
         assert_eq!(config.new_id("Night raids!"), "night-raids");
         assert_eq!(config.new_id("***"), "preset");
         config.presets[0].id = "labs".into();
@@ -383,7 +385,7 @@ displays = "primary"
     fn importing_into_an_empty_config_copies_everything_but_settings() {
         let mut config = Config::default();
         config.settings.automatic = false;
-        let mut other = Config::parse(PLAN).unwrap();
+        let mut other = Config::parse(EXAMPLE).unwrap();
         other.settings.theme = Theme::Light;
         assert_eq!(config.import(other.clone()).unwrap(), 1);
         assert_eq!((&config.games, &config.presets), (&other.games, &other.presets));
@@ -392,15 +394,15 @@ displays = "primary"
 
     #[test]
     fn importing_twice_adds_nothing_new() {
-        let mut config = Config::parse(PLAN).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
         assert_eq!(config.import(config.clone()).unwrap(), 0);
-        assert_eq!(config, Config::parse(PLAN).unwrap());
+        assert_eq!(config, Config::parse(EXAMPLE).unwrap());
     }
 
     #[test]
     fn an_imported_preset_never_overwrites_a_different_one() {
-        let mut config = Config::parse(PLAN).unwrap();
-        let other = Config::parse(&PLAN.replace("brightness = 55", "brightness = 60")).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
+        let other = Config::parse(&EXAMPLE.replace("brightness = 55", "brightness = 60")).unwrap();
         assert_eq!(config.import(other).unwrap(), 1);
         assert_eq!(config.presets[0].adjustment.brightness, Percent::new(55).unwrap());
         assert_eq!(config.presets[1].adjustment.brightness, Percent::new(60).unwrap());
@@ -411,15 +413,15 @@ displays = "primary"
 
     #[test]
     fn a_failed_import_changes_nothing() {
-        let mut config = Config::parse(PLAN).unwrap();
-        let other = Config::parse(&PLAN.replace("Escape from Tarkov", "Tarkov")).unwrap();
+        let mut config = Config::parse(EXAMPLE).unwrap();
+        let other = Config::parse(&EXAMPLE.replace("Escape from Tarkov", "Tarkov")).unwrap();
         assert!(config.import(other).is_err(), "both games use the same exe");
-        assert_eq!(config, Config::parse(PLAN).unwrap());
+        assert_eq!(config, Config::parse(EXAMPLE).unwrap());
     }
 
     #[test]
     fn exe_names_ignore_case() {
-        let config = Config::parse(PLAN).unwrap();
+        let config = Config::parse(EXAMPLE).unwrap();
         assert!(config.game_for_exe("escapefromtarkov.exe").is_some());
         assert!(config.game_for_exe("tarkov.exe").is_none());
     }

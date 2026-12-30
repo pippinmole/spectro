@@ -1,4 +1,4 @@
-//! Outlines from `design/Window.dc.html`.
+//! The design's icon outlines.
 
 use gpui::{Hsla, Styled, Svg, px, svg};
 

@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.101"
 license = "GPL-3.0-or-later"
-# Nothing here is meant for crates.io yet; the name is still a placeholder.
+# Nothing here is meant for crates.io yet.
 publish = false
 
 [workspace.dependencies]

@@ -6,7 +6,7 @@
 //! - NvidiaColorProfile, by Cristiaaaaan
 //!   <https://github.com/Cristiaaaaan/NvidiaColorProfile>
 //!
-//! Unverified on real hardware until milestone 2.
+//! Unverified on real hardware until the tests in ROADMAP.md are done.
 
 use std::collections::BTreeMap;
 

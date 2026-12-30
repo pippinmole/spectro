@@ -3,8 +3,8 @@
 //!
 //! Most of these functions are undocumented, so a driver update can break them.
 //! IDs and layouts come from:
-//! - PLAN.md
-//! - NvidiaColorProfile, by Cristiaaaaan, GPL-3.0-or-later: the vibrance struct
+//! - NvidiaColorProfile, by Cristiaaaaan, GPL-3.0-or-later: the driver
+//!   calls and the vibrance struct
 //!   <https://github.com/Cristiaaaaan/NvidiaColorProfile>
 //! - nvBrightness, copyright (C) 2025 Pete Batard, GPL-3.0-or-later: names and
 //!   signatures of the undocumented calls
@@ -12,7 +12,7 @@
 //! - NVIDIA's public headers, MIT: error codes and the driver version call
 //!   <https://github.com/NVIDIA/nvapi>
 //!
-//! Unverified on real hardware until milestone 2.
+//! Unverified on real hardware until the tests in ROADMAP.md are done.
 
 use std::ffi::{CString, c_void};
 
