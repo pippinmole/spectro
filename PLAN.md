@@ -38,6 +38,8 @@ Settle these in milestone 2, before polishing anything. Nothing below has been r
 3. **Does a game reset it?** Test borderless and fullscreen with another game first, then Tarkov.
 4. **HDR:** one project reports that NVIDIA's own sliders work under HDR while the Windows ramp does not; another says its NVAPI engine needs SDR. Test it, and show a clear message if it fails.
 5. **Do other tools interfere?** Check behaviour with f.lux, Night Light and ICC loaders running.
+6. **Does NVIDIA round?** The registry holds whole numbers, so one slider step (0.4) does not always change the stored value: 50 and 51 both give 100. We use the rounded values for the driver call too. Set 51 and 52 in NVIDIA's app and compare what `probe status` shows.
+7. **Vibrance range:** check that the default `probe status` reports is what NVIDIA's app shows as 50.
 
 ## Architecture
 
@@ -151,7 +153,7 @@ out = y ^ (100 / stored_g)
 - Map PID to exe name with `CreateToolhelp32Snapshot`. Do not call `OpenProcess` on the game.
 - Debounce by about 300 ms so alt-tab does not flicker.
 - Priority: preview > manual choice > game rule > Default. Never fall back to the previously used preset.
-- A manual choice lasts until the user picks Default or the matched game loses focus. Remember the last preset used for each game.
+- A manual choice lasts until the user picks Default or the matched game loses focus. Remember the last preset picked by hand in each game, until the app quits, and bring it back the next time that game gets focus.
 - The live curve cannot be read, so reapply once shortly after the game gains focus, and after display changes. Do not reapply in a loop.
 
 ### Reference: how others detect games
@@ -174,6 +176,10 @@ out = y ^ (100 / stored_g)
 
 ```toml
 version = 1
+
+[settings]
+automatic = true              # false while paused
+restore_on_focus_loss = true
 
 [[games]]
 name = "Escape from Tarkov"
@@ -248,7 +254,7 @@ Milestone 3 does not depend on 2, so do 0, 1 and 3 while away from Windows. Do n
 
 ### `probe` commands
 
-`list`, `status` (driver version, which function IDs resolve, saved NVIDIA values), `set <b> <c> <g>`, `vibrance <n>`, `restore`. `set` saves the originals first and restores automatically after 15 seconds unless `--keep` is passed.
+`list`, `status` (driver version, which function IDs resolve, saved NVIDIA values), `set <b> <c> <g>`, `vibrance <n>`, `restore`. `set` saves the originals first and restores automatically after 15 seconds unless `--keep` is passed. `vibrance` does the same. `--display <id>` changes a display other than the primary one. The originals are kept in `%LOCALAPPDATA%\gammatray\probe-saved.toml` until `restore` succeeds.
 
 First hardware session: `list` and `status`; then set 55/70/2.0 in NVIDIA's own settings and photograph a dark scene; reset; run `probe set 55 70 2.0 --keep`, compare, and check NVIDIA's sliders.
 

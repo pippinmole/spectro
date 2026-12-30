@@ -156,7 +156,7 @@ right half filled.
 |---|---|---|---|---|
 | Profile on | Filled `accent` | "{name} is on" | "Manual, turned on from the tray" / "Manual, turned on from this window" / "Automatic, for {game}" | Turn off |
 | Previewing | Hollow `accent` | "Previewing {name}" | "{other} comes back when you stop", or "Not saved or applied yet" | Stop preview |
-| Default on | Filled `accent` | "Default is on" | As for "Profile on" | – |
+| Default on | Filled `accent` | "Default is on" | As for "Profile on", or "Automatic, after {game}" | – |
 | Nothing applied yet | Hollow `dis` | "No profile is on" | "Your display is using its normal colours" | – |
 | No card or driver | Hollow `warn` | "Can't change colours" | "No NVIDIA card or driver found" | – |
 
@@ -284,7 +284,7 @@ Needed by the plan or by normal use, with no design yet:
 - Import and export errors, and what import does with matching names
 - One feature unavailable (for example, vibrance after a driver update)
 - HDR message, if the milestone 2 tests show one is needed
-- Where theme, first-run-seen and the other settings are stored: PLAN.md's
-  config has no section for them
+- Where theme and first-run-seen are stored: add them to `[settings]` in the
+  config
 - How the 0–100 vibrance slider maps onto the driver's own range, which PLAN.md
   says to read from the driver
