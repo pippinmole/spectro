@@ -11,12 +11,5 @@ publish.workspace = true
 name = "gammatray"
 path = "src/main.rs"
 
-[dependencies]
-core.workspace = true
-ui = { path = "../ui" }
-
-[target.'cfg(windows)'.dependencies]
-platform-win.workspace = true
-
 [lints]
 workspace = true

@@ -7,12 +7,14 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
-[dependencies]
-core.workspace = true
-
 # The only crate that may contain `unsafe`. Every block needs a safety comment.
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 
 [lints.clippy]
 undocumented_unsafe_blocks = "deny"
+
+[target."cfg(windows)".dependencies]
+core.workspace = true
+windows = { version = "0.101.0", features = ["Win32_Devices_Display", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader"] }
+windows-registry = "0.101.0"

@@ -9,9 +9,14 @@ publish.workspace = true
 
 [dependencies]
 core.workspace = true
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
 
 [target.'cfg(windows)'.dependencies]
 platform-win.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"
