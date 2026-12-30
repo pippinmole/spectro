@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.101"
+license = "GPL-3.0-or-later"
+# Nothing here is meant for crates.io yet; the name is still a placeholder.
+publish = false
+
+[workspace.dependencies]
+core = { path = "crates/core" }
+platform-win = { path = "crates/platform-win" }
+
+# `unsafe` is only allowed in platform-win, which sets its own lints.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
