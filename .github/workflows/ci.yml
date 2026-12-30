@@ -19,6 +19,17 @@ env:
 # The toolchain comes from rust-toolchain.toml. CI has no NVIDIA display, so a
 # pass means the code builds and its logic tests pass, not that colours work.
 jobs:
+  # Publishing runs on Ubuntu, so the release script is tested there.
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck scripts/*.sh
+      - run: scripts/test-release.sh
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 45

@@ -1,0 +1,4 @@
+# What GitHub leaves out of the release notes it writes.
+changelog:
+  exclude:
+    labels: [release]

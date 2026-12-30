@@ -1,0 +1,4 @@
+# The release script reads and writes these, on Windows too.
+*.sh text eol=lf
+Cargo.toml text eol=lf
+Cargo.lock text eol=lf
