@@ -62,7 +62,8 @@ Done when a clean PC can install and uninstall it.
 
 - [ ] README: what it does, that it changes display settings only, and that
       users are responsible for each game's rules
-- [ ] Downloadable `.exe` files for x64 and ARM64
+- [ ] Test on an ARM PC with an NVIDIA GPU. The undocumented driver calls may not
+      exist there
 - [ ] Per-user installer that needs no admin, and a winget package
 - [ ] Code signing, since unsigned builds trigger SmartScreen. Look into
       SignPath Foundation and the Microsoft Store

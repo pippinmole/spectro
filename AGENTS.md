@@ -64,6 +64,11 @@ cargo run -p app -- --settings               # real config file, mock display
 cargo run -p ui --example demo -- rejected   # one state of the window, sample data
 ```
 
+## Releasing
+
+Set `version` in `Cargo.toml` and merge it, then push a matching tag, such as
+`v0.1.0`. `release.yml` builds x64 and ARM64 and publishes both with checksums.
+
 ## Before committing
 
 ```sh
