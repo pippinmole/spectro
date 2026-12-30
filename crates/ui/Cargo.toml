@@ -10,8 +10,9 @@ publish.workspace = true
 [dependencies]
 core.workspace = true
 # GPUI is pre-1.0 and breaks between releases, so pin exact versions. Upgrade
-# all three together: gpui-component names the gpui version it needs.
+# all four together: gpui-component names the gpui version it needs.
 gpui = "=0.3.0"
+gpui-base = "=1.2.0"
 gpui-component = "=1.2.0"
 # `runtime_shaders` lets a Mac build without the full Xcode.
 gpui_platform = { version = "=0.3.0", features = ["font-kit", "runtime_shaders"] }
@@ -20,4 +21,6 @@ gpui_platform = { version = "=0.3.0", features = ["font-kit", "runtime_shaders"]
 workspace = true
 
 [dev-dependencies]
+gpui = { version = "=0.3.0", features = ["test-support"] }
+gpui_platform = { version = "=0.3.0", features = ["test-support"] }
 tempfile = "3.27.0"

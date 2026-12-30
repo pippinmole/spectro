@@ -173,6 +173,8 @@ pub struct AddForm {
     pub picked: Option<usize>,
     /// The preset to copy, or `None` for normal colours.
     pub from: Option<String>,
+    /// What was wrong with the file that was browsed for.
+    pub problem: Option<&'static str>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -348,6 +350,11 @@ impl Model {
         })
     }
 
+    /// Whether the banner is about a change that could not be saved.
+    pub fn failed(&self) -> bool {
+        self.failure.is_some()
+    }
+
     // Editor
 
     pub fn select(&mut self, choice: Choice) {
@@ -395,6 +402,16 @@ impl Model {
 
     pub fn can_save(&self) -> bool {
         self.dirty() && !self.draft().preset.name.trim().is_empty()
+    }
+
+    /// Applying saves first, so changes that cannot be saved block it.
+    pub fn can_apply(&self) -> bool {
+        !self.dirty() || self.can_save()
+    }
+
+    /// Names of the profiles with unsaved changes, in the order of the list.
+    pub fn unsaved(&self) -> Vec<String> {
+        self.rows().into_iter().filter(|row| row.dirty).map(|row| row.name).collect()
     }
 
     pub fn rename(&mut self, name: &str) {
@@ -517,7 +534,13 @@ impl Model {
         }
         let game = self.draft().preset.game;
         let picked = self.config.games.iter().position(|g| Some(&g.name) == game.as_ref());
-        self.dialog = Some(Dialog::Add(AddForm { name: String::new(), apps, picked, from: None }));
+        self.dialog = Some(Dialog::Add(AddForm {
+            name: String::new(),
+            apps,
+            picked,
+            from: None,
+            problem: None,
+        }));
     }
 
     pub fn edit_add(&mut self, edit: impl FnOnce(&mut AddForm)) {
@@ -533,6 +556,11 @@ impl Model {
             return;
         };
         self.edit_add(|form| {
+            let is_exe = exe.to_ascii_lowercase().ends_with(".exe");
+            form.problem = (!is_exe).then_some("Choose a file that ends in .exe");
+            if !is_exe {
+                return;
+            }
             let listed = form.apps.iter().position(|app| app.exe.eq_ignore_ascii_case(&exe));
             form.picked = Some(listed.unwrap_or(form.apps.len()));
             if listed.is_none() {
@@ -979,7 +1007,7 @@ vibrance = 60
     fn a_blank_name_is_not_saved() {
         let (mut model, _) = model();
         model.rename("  ");
-        assert!(model.dirty() && !model.can_save());
+        assert!(model.dirty() && !model.can_save() && !model.can_apply());
         model.save();
         assert_eq!(model.config().presets[0].name, "Night");
     }
@@ -1229,6 +1257,10 @@ vibrance = 60
         let Some(Dialog::Add(form)) = model.dialog() else { panic!("no dialog") };
         assert_eq!(form.apps[3], App { name: "Delta".into(), exe: "Delta.exe".into() });
         assert_eq!((form.apps.len(), form.picked), (4, Some(1)), "Beta was already listed");
+        model.browse(Path::new("/games/readme.txt"));
+        let Some(Dialog::Add(form)) = model.dialog() else { panic!("no dialog") };
+        assert_eq!((form.apps.len(), form.picked), (4, Some(1)));
+        assert_eq!(form.problem, Some("Choose a file that ends in .exe"));
     }
 
     #[test]

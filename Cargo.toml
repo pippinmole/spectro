@@ -13,6 +13,7 @@ publish = false
 [workspace.dependencies]
 core = { path = "crates/core" }
 platform-win = { path = "crates/platform-win" }
+ui = { path = "crates/ui" }
 
 # `unsafe` is only allowed in platform-win, which sets its own lints.
 [workspace.lints.rust]
