@@ -1,6 +1,6 @@
 # Display preset switcher: build plan
 
-Working name: `gammatray` (placeholder; check it is free on GitHub, crates.io and winget before publishing).
+Working name: `spectro` (placeholder; check it is free on GitHub, crates.io and winget before publishing).
 
 ## Goal
 
@@ -167,12 +167,12 @@ out = y ^ (100 / stored_g)
 - Picking Default, or a game losing focus, applies the Default preset, not the saved values.
 - Restore the saved values on Quit, logoff and panic. Change nothing at launch until a preset is applied.
 - On launch, if an unclean-shutdown marker exists, restore the saved state first.
-- Provide `gammatray --reset`, which applies Default, for when a preset makes the screen unreadable.
+- Provide `spectro --reset`, which applies Default, for when a preset makes the screen unreadable.
 - Re-enumerate and reapply after sleep, display changes and driver resets.
 
 ## Config
 
-`%APPDATA%\gammatray\config.toml`, written atomically (temp file, then rename), keeping one backup.
+`%APPDATA%\spectro\config.toml`, written atomically (temp file, then rename), keeping one backup.
 
 ```toml
 version = 1
@@ -256,7 +256,7 @@ Milestone 3 does not depend on 2, so do 0, 1 and 3 while away from Windows. Do n
 
 ### `probe` commands
 
-`list`, `status` (driver version, which function IDs resolve, saved NVIDIA values), `set <b> <c> <g>`, `vibrance <n>`, `restore`. `set` saves the originals first and restores automatically after 15 seconds unless `--keep` is passed. `vibrance` does the same. `--display <id>` changes a display other than the primary one. The originals are kept in `%LOCALAPPDATA%\gammatray\probe-saved.toml` until `restore` succeeds.
+`list`, `status` (driver version, which function IDs resolve, saved NVIDIA values), `set <b> <c> <g>`, `vibrance <n>`, `restore`. `set` saves the originals first and restores automatically after 15 seconds unless `--keep` is passed. `vibrance` does the same. `--display <id>` changes a display other than the primary one. The originals are kept in `%LOCALAPPDATA%\spectro\probe-saved.toml` until `restore` succeeds.
 
 First hardware session: `list` and `status`; then set 55/70/2.0 in NVIDIA's own settings and photograph a dark scene; reset; run `probe set 55 70 2.0 --keep`, compare, and check NVIDIA's sliders.
 

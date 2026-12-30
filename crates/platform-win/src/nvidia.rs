@@ -16,7 +16,7 @@
 
 use std::ffi::{CString, c_void};
 
-use gammatray_core::{
+use spectro_core::{
     Adjustment, Applied, BackendError, Display, DisplayBackend, DisplayId, DisplayState,
     NvidiaColor, RAMP_SIZE, Ramp, Vibrance, registry_device,
 };

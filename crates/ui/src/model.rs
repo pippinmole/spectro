@@ -7,7 +7,7 @@ use std::{
     time::Duration,
 };
 
-use gammatray_core::{
+use spectro_core::{
     Adjustment, BackendError, Choice, Config, DisplayTarget, Game, Gamma, Origin, Percent, Preset,
     Problem, Reason, Settings, Status, Stored, Theme,
 };
@@ -747,7 +747,7 @@ impl Model {
     pub fn details(&self) -> String {
         let problem = self.status.problem.as_ref().map(|problem| problem.error.to_string());
         let problem = problem.unwrap_or_else(|| "no problem".into());
-        format!("Gammatray {}: {problem}", env!("CARGO_PKG_VERSION"))
+        format!("Spectro {}: {problem}", env!("CARGO_PKG_VERSION"))
     }
 
     pub fn recheck(&mut self) {
@@ -904,7 +904,7 @@ pub fn dark_tones(adjustment: &Adjustment) -> [f32; 10] {
 mod tests {
     use super::*;
     use crate::mock::{MockPlatform, MockTray};
-    use gammatray_core::{DisplayBackend, MockBackend};
+    use spectro_core::{DisplayBackend, MockBackend};
 
     const CONFIG: &str = r#"
 version = 1
@@ -1211,7 +1211,7 @@ vibrance = 60
             ("All monitors".into(), DisplayTarget::All),
         ];
         assert_eq!(model.monitors(), expected);
-        let gone = DisplayTarget::One(gammatray_core::DisplayId(5));
+        let gone = DisplayTarget::One(spectro_core::DisplayId(5));
         model.set_displays(gone);
         expected.push(("Not connected (0x00000005)".into(), gone));
         assert_eq!(model.monitors(), expected);

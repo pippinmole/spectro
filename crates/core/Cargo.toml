@@ -1,6 +1,6 @@
 [package]
 name = "core"
-description = "Preset model, config, ramp maths and switching logic for Gammatray"
+description = "Preset model, config, ramp maths and switching logic for Spectro"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ publish.workspace = true
 # The package is `core` so `cargo test -p core` works, but the library needs
 # another name: a crate called `core` would shadow Rust's own `core`.
 [lib]
-name = "gammatray_core"
+name = "spectro_core"
 
 [lints]
 workspace = true

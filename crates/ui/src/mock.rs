@@ -6,7 +6,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use gammatray_core::{
+use spectro_core::{
     Adjustment, Choice, Config, DisplayTarget, Engine, MockBackend, Origin, Status,
 };
 

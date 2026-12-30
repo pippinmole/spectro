@@ -7,7 +7,7 @@ use gpui::{
     fill, point, prelude::FluentBuilder as _, px, relative, rgb, size,
 };
 
-use gammatray_core::Adjustment;
+use spectro_core::Adjustment;
 
 use crate::{
     controls::{Kind, TextField, button, slider, switch, text_field},
@@ -17,7 +17,7 @@ use crate::{
     window::{SettingsWindow, small},
 };
 
-const REPOSITORY: &str = "https://github.com/pippinmole/gammatray";
+const REPOSITORY: &str = "https://github.com/pippinmole/spectro";
 const DRIVERS: &str = "https://www.nvidia.com/drivers";
 
 impl SettingsWindow {
@@ -383,7 +383,7 @@ impl SettingsWindow {
                 icons::BIG_WARNING,
                 p.warn,
                 "No NVIDIA card or driver found",
-                "Gammatray needs an NVIDIA card with its driver installed. On a laptop, your \
+                "Spectro needs an NVIDIA card with its driver installed. On a laptop, your \
                  screen may be running on the other graphics chip. Your profiles are safe.",
             ),
             false => (
@@ -490,10 +490,8 @@ impl SettingsWindow {
             Some(note.unwrap_or("Back up your profiles or move them to another PC").into()),
         );
         let version = env!("CARGO_PKG_VERSION");
-        let about = row(
-            "About Gammatray",
-            Some(format!("Version {version}. Free and open source, GPL-3.0")),
-        );
+        let about =
+            row("About Spectro", Some(format!("Version {version}. Free and open source, GPL-3.0")));
         let toggle_rows = toggle_rows.map(|(id, label, row, on, set)| {
             let view = cx.entity().downgrade();
             row.child(switch(id, label, on, false, window, cx, move |on, window, cx| {
@@ -560,7 +558,7 @@ impl SettingsWindow {
 
     fn export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let folder = std::env::home_dir().unwrap_or_default();
-        let answer = cx.prompt_for_new_path(&folder, Some("gammatray-profiles.toml"));
+        let answer = cx.prompt_for_new_path(&folder, Some("spectro-profiles.toml"));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = answer.await {
                 let _ = this.update_in(cx, |this, window, cx| {
@@ -576,7 +574,7 @@ impl SettingsWindow {
         let parts = [
             (
                 "It only changes display settings",
-                "Gammatray sets brightness, contrast, gamma and digital vibrance on your NVIDIA \
+                "Spectro sets brightness, contrast, gamma and digital vibrance on your NVIDIA \
                  card. It doesn't change your game or its files.",
             ),
             (

@@ -300,7 +300,7 @@ displays = "primary"
     #[test]
     fn saving_and_loading_changes_nothing() {
         let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("gammatray").join("config.toml");
+        let path = folder.path().join("spectro").join("config.toml");
         let mut config = Config::parse(PLAN).unwrap();
         config.settings.restore_on_focus_loss = false;
         config.save(&path).unwrap();

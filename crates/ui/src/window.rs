@@ -17,7 +17,7 @@ use gpui_component::{
     select::SelectEvent,
 };
 
-use gammatray_core::{Choice, DisplayTarget, Theme};
+use spectro_core::{Choice, DisplayTarget, Theme};
 
 use crate::{
     controls::{Choices, Kind, bare_button, button},
@@ -345,7 +345,7 @@ impl SettingsWindow {
                     .gap(px(8.))
                     .px(px(16.))
                     .child(icon(icons::APP, 16., p.text))
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Gammatray")),
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Spectro")),
             )
             .child(list)
             .child(
@@ -450,7 +450,7 @@ impl SettingsWindow {
             .gap(px(8.))
             .pl(px(24.));
         let bar = if self.model.page() == Page::Intro {
-            bar.child(div().font_weight(FontWeight::SEMIBOLD).child("Gammatray"))
+            bar.child(div().font_weight(FontWeight::SEMIBOLD).child("Spectro"))
         } else {
             let line = self.model.status_line();
             let (dot, filled) = match line.dot {
@@ -597,9 +597,9 @@ fn parse(text: &str) -> Option<f64> {
 mod tests {
     use super::*;
     use crate::mock::{MockPlatform, MockTray};
-    use gammatray_core::Config;
     use gpui::{Modifiers, TestAppContext, VisualTestContext, point};
     use gpui_component::Root;
+    use spectro_core::Config;
 
     const CONFIG: &str = r#"
 version = 1
@@ -811,7 +811,7 @@ vibrance = 60
         test.cx.simulate_keystrokes("down enter");
         test.cx.run_until_parked();
         let displays = test.model(|model| model.draft().preset.displays);
-        assert_eq!(displays, DisplayTarget::One(gammatray_core::MockBackend::SECOND));
+        assert_eq!(displays, DisplayTarget::One(spectro_core::MockBackend::SECOND));
         assert!(test.model(Model::dirty));
     }
 

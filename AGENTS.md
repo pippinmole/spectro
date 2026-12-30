@@ -1,4 +1,4 @@
-# Gammatray
+# Spectro
 
 Read `PLAN.md` before starting work: it decides architecture, scope and
 behaviour. `design/SPEC.md` decides how the UI looks.

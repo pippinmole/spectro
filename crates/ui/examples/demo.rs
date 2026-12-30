@@ -10,11 +10,11 @@
 
 use std::{path::Path, sync::Arc, time::Duration};
 
-use gammatray_core::{Choice, Config, Origin, Theme};
 use gpui::{
     HeadlessAppContext, InputEvent as _, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
     point, px, size,
 };
+use spectro_core::{Choice, Config, Origin, Theme};
 use ui::{
     mock::{MockPlatform, MockTray},
     model::{App, Model, Slider},

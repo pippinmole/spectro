@@ -1,6 +1,6 @@
 [package]
 name = "app"
-description = "Gammatray tray app"
+description = "Spectro tray app"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "gammatray"
+name = "spectro"
 path = "src/main.rs"
 
 [dependencies]

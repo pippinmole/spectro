@@ -1,6 +1,6 @@
 [package]
 name = "ui"
-description = "Settings window for Gammatray"
+description = "Settings window for Spectro"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

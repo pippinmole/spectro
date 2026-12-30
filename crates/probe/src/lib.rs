@@ -2,10 +2,10 @@
 
 use std::{fs, io, path::PathBuf};
 
-use gammatray_core::{
+use serde::{Deserialize, Serialize};
+use spectro_core::{
     Adjustment, BackendError, DisplayBackend, DisplayId, DisplayState, Gamma, NvidiaColor, Percent,
 };
-use serde::{Deserialize, Serialize};
 
 pub const USAGE: &str = "\
 Tests NVIDIA display settings on real hardware.
@@ -205,7 +205,7 @@ impl<B: DisplayBackend> Session<B> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gammatray_core::MockBackend;
+    use spectro_core::MockBackend;
 
     const PRIMARY: DisplayId = MockBackend::PRIMARY;
     const SECOND: DisplayId = MockBackend::SECOND;
@@ -227,7 +227,7 @@ mod tests {
     }
 
     fn session(folder: &tempfile::TempDir) -> Session<MockBackend> {
-        Session::new(MockBackend::new(), folder.path().join("gammatray").join("saved.toml"))
+        Session::new(MockBackend::new(), folder.path().join("spectro").join("saved.toml"))
     }
 
     #[test]

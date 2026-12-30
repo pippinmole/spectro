@@ -39,7 +39,7 @@ pub fn run(model: Model) {
             ))),
             window_min_size: Some(size(px(800.), px(560.))),
             titlebar: Some(TitlebarOptions {
-                title: Some("Gammatray".into()),
+                title: Some("Spectro".into()),
                 appears_transparent: true,
                 // The window draws its own buttons, so a Mac's go out of sight.
                 traffic_light_position: Some(point(px(-100.), px(-100.))),

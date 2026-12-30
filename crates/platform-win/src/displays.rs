@@ -1,6 +1,6 @@
 //! Lists the active displays through Windows.
 
-use gammatray_core::BackendError;
+use spectro_core::BackendError;
 use windows::Win32::{
     Devices::Display::{
         DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,

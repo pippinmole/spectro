@@ -32,11 +32,11 @@ fn run(_: probe::Command) -> Result<(), Box<dyn std::error::Error>> {
 fn run(command: probe::Command) -> Result<(), Box<dyn std::error::Error>> {
     use std::{path::PathBuf, thread, time::Duration};
 
-    use gammatray_core::DisplayBackend;
     use probe::{Command, Session};
+    use spectro_core::DisplayBackend;
 
     let folder = std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA is not set")?;
-    let path = PathBuf::from(folder).join("gammatray").join("probe-saved.toml");
+    let path = PathBuf::from(folder).join("spectro").join("probe-saved.toml");
     let mut session = Session::new(platform_win::NvidiaBackend::new()?, path);
 
     match command {
@@ -91,7 +91,7 @@ fn run(command: probe::Command) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[cfg(windows)]
-fn print_state(state: &gammatray_core::DisplayState) {
+fn print_state(state: &spectro_core::DisplayState) {
     let show = |value: Option<u32>| value.map_or("not set".into(), |v| v.to_string());
     for (name, rgb) in ["Brightness", "Contrast", "Gamma"].iter().zip(state.color.values.chunks(3))
     {

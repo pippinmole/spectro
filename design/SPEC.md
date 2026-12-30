@@ -1,4 +1,4 @@
-# Gammatray UI spec
+# Spectro UI spec
 
 Written from the HTML/CSS in this folder, for rebuilding natively with GPUI and
 `gpui-component`. The HTML is a visual reference only: never embed it.
@@ -26,6 +26,8 @@ from this folder. View them at the link; read them here for exact values.
 | `StyleSheet.dc.html` | Tokens, control states, toast |
 | `canvas.json` | Board positions and titles |
 | `Main.dc.html`, `DirectionB.dc.html` | Superseded first directions. Do not build from these |
+
+The mock-ups use the app's old name, Gammatray. The app is now called Spectro.
 
 Profile names, games, exe names and values in the mock-ups are sample data. Do
 not ship them (PLAN.md: no game-branded presets by default).
@@ -220,7 +222,7 @@ with a 1px `line` above; label with 12px help text below.
 | Restore colours when the game loses focus | Goes back to Default | Switch, on by default |
 | Theme | – | Select, 176 wide: Dark, Light, Same as Windows |
 | Profiles file | Back up your profiles or move them to another PC | Import, Export |
-| About Gammatray | Version {version}. Free and open source, GPL-3.0 | Source code |
+| About Spectro | Version {version}. Free and open source, GPL-3.0 | Source code |
 
 ### First run
 

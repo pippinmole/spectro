@@ -1,11 +1,11 @@
-//! The `gammatray` binary: tray by default, settings window with `--settings`.
+//! The `spectro` binary: tray by default, settings window with `--settings`.
 //!
 //! The tray does not exist yet, so the window drives a mock display: it edits
 //! the real config file but never changes the colours of the screen.
 
 use std::{env, path::PathBuf, process::ExitCode};
 
-use gammatray_core::Config;
+use spectro_core::Config;
 use ui::{
     mock::{MockPlatform, MockTray},
     model::Model,
@@ -15,7 +15,7 @@ fn main() -> ExitCode {
     match env::args().nth(1).as_deref() {
         Some("--settings") => settings(),
         None => {
-            println!("gammatray {}", env!("CARGO_PKG_VERSION"));
+            println!("spectro {}", env!("CARGO_PKG_VERSION"));
             println!("The tray is not built yet. Run with --settings to open the window.");
             ExitCode::SUCCESS
         }
@@ -53,5 +53,5 @@ fn config_path() -> Option<PathBuf> {
     } else {
         env::home_dir()?.join("Library/Application Support")
     };
-    Some(folder.join("gammatray").join("config.toml"))
+    Some(folder.join("spectro").join("config.toml"))
 }

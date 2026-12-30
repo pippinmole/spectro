@@ -1,6 +1,6 @@
 [package]
 name = "platform-win"
-description = "Windows and NVIDIA backend for Gammatray"
+description = "Windows and NVIDIA backend for Spectro"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
