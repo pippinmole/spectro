@@ -30,3 +30,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo clippy --workspace --all-targets --target x86_64-pc-windows-msvc -- -D warnings
 cargo test --workspace
 ```
+
+The Windows line needs `llvm-rc` on a Mac (`brew install llvm`). After changing
+the window, look at every state:
+
+```sh
+cargo run -p ui --example demo -- --shots target/shots
+```

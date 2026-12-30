@@ -275,16 +275,23 @@ Decided on 2026-12-30. These override the HTML in this folder.
 
 ## Not drawn
 
-Needed by the plan or by normal use, with no design yet:
+Built in milestone 3 without a design. Change these if you want them otherwise:
 
-- What the editor shows when Default is selected; its controls must be disabled
-- Deleting, duplicating or reordering profiles
-- Closing the window, or switching profile, with unsaved changes. The mock-up
-  keeps edits per profile while the window is open
-- Import and export errors, and what import does with matching names
-- One feature unavailable (for example, vibrance after a driver update)
+| Topic | What it does |
+|---|---|
+| Default selected | Same editor with every control disabled, except Apply, "Live preview" and "Hold to compare" |
+| Deleting a profile | Right-click it, or press Delete, then confirm |
+| Unsaved changes | Kept per profile while the window is open. Closing asks: Cancel, "Don't save" or Save |
+| Apply | Saves any changes first, then turns the profile on |
+| Failed save | Red banner: "Your changes couldn't be saved.", and the changes stay in the window |
+| Import and export | The result replaces the row's help text. Identical profiles are skipped, and a changed one is added beside yours, never over it |
+| Vibrance refused, colours accepted | Red banner: "Digital vibrance couldn't be changed. The other colours were." |
+| Monitor not connected | Stays in the list as "Not connected ({id})" |
+| Blank name | Red border; Save and Apply are disabled |
+
+Still open:
+
+- Duplicating or reordering profiles
 - HDR message, if the milestone 2 tests show one is needed
-- Where theme and first-run-seen are stored: add them to `[settings]` in the
-  config
 - How the 0–100 vibrance slider maps onto the driver's own range, which PLAN.md
   says to read from the driver

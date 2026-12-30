@@ -232,11 +232,13 @@ These calls are undocumented, so any driver update could break them.
 ```sh
 rustup target add x86_64-pc-windows-msvc
 cargo test -p core
-cargo run -p ui                                   # mock backend
+cargo run -p app -- --settings                    # real config file, mock display
+cargo run -p ui --example demo -- rejected        # one of the design's states, sample data
+cargo run -p ui --example demo -- --shots shots   # a picture of every state
 cargo check -p platform-win -p probe --target x86_64-pc-windows-msvc
 ```
 
-Check `ui` and `app` for Windows in CI: GPUI's Windows build may need Windows tools that a Mac lacks. Put Windows-only dependencies under `[target.'cfg(windows)'.dependencies]`. For a full Windows build, use GitHub Actions on `windows-latest` and upload the exe as an artifact (`cargo-xwin` is the local option). CI and VMs have no real NVIDIA display, so they prove it builds, not that colours work.
+Linting `ui` and `app` for Windows on a Mac needs `llvm-rc` (`brew install llvm`), because GPUI embeds a Windows resource file. Building them needs Windows, so CI does that. Put Windows-only dependencies under `[target.'cfg(windows)'.dependencies]`. For a full Windows build, use GitHub Actions on `windows-latest` and upload the exe as an artifact (`cargo-xwin` is the local option). CI and VMs have no real NVIDIA display, so they prove it builds, not that colours work.
 
 ## Milestones
 
