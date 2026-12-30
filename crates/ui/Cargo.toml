@@ -7,5 +7,17 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[dependencies]
+core.workspace = true
+# GPUI is pre-1.0 and breaks between releases, so pin exact versions. Upgrade
+# all three together: gpui-component names the gpui version it needs.
+gpui = "=0.3.0"
+gpui-component = "=1.2.0"
+# `runtime_shaders` lets a Mac build without the full Xcode.
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "runtime_shaders"] }
+
 [lints]
 workspace = true
+
+[dev-dependencies]
+tempfile = "3.27.0"

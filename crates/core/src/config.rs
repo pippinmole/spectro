@@ -134,10 +134,14 @@ impl Config {
         }
     }
 
+    pub fn to_toml(&self) -> String {
+        toml::to_string_pretty(self).expect("the config always fits TOML")
+    }
+
     /// Replaces the file in one step and keeps the previous one as `.bak`.
     pub fn save(&self, path: &Path) -> Result<(), ConfigError> {
         self.validate()?;
-        let text = toml::to_string_pretty(self).expect("the config always fits TOML");
+        let text = self.to_toml();
         let write = || {
             if let Some(folder) = path.parent() {
                 fs::create_dir_all(folder)?;

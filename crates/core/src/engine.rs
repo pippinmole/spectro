@@ -84,6 +84,12 @@ impl<B: DisplayBackend> Engine<B> {
         Ok(())
     }
 
+    /// Swaps in an edited config and applies any difference.
+    pub fn set_config(&mut self, config: Config, now: Instant) {
+        self.switcher.set_config(config, now);
+        self.tick(now);
+    }
+
     /// Looks for displays again, then reapplies what is on.
     pub fn recheck(&mut self, now: Instant) {
         self.displays = self.backend.displays();
@@ -108,6 +114,8 @@ impl<B: DisplayBackend> Engine<B> {
             Some(Err(error)) => {
                 let choice = self.switcher.active().map(|(choice, _)| choice);
                 let choice = choice.filter(|_| !previewing);
+                // The card or a monitor may be gone.
+                self.displays = self.backend.displays();
                 self.problem = Some(Problem { choice, error, vibrance_only: false });
             }
         }
